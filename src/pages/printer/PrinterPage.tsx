@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useToast } from '@/hooks/useToast'
 import {
   printerService,
   type PrinterSettings,
   DEFAULT_PRINTER_SETTINGS,
 } from '@/services/printerService'
+import { productService } from '@/services/productService'
+import { matchSearchWithAcronym, getAcronym } from '@/utils/helpers'
+import type { Product } from '@/types'
 import {
   printReceipt,
   printBarTicket,
@@ -13,6 +16,8 @@ import {
   generateBarReceiptHtml,
   generatePickupSlipHtml,
   SAMPLE_PRINT_ORDER,
+  type PrintableOrder,
+  type PrintableOrderItem,
 } from '@/utils/printer'
 import { ToastContainer } from '@/components/ui'
 import {
@@ -23,6 +28,9 @@ import {
   Receipt,
   Store,
   Sliders,
+  Plus,
+  Trash2,
+  ListChecks,
 } from 'lucide-react'
 
 export default function PrinterPage() {
@@ -31,10 +39,83 @@ export default function PrinterPage() {
     DEFAULT_PRINTER_SETTINGS
   )
   const [previewMode, setPreviewMode] = useState<'CUSTOMER' | 'BAR' | 'PICKUP'>('BAR')
+  const [products, setProducts] = useState<Product[]>([])
+  const [demoItems, setDemoItems] = useState<PrintableOrderItem[]>(() =>
+    SAMPLE_PRINT_ORDER.items.map((it) => ({ ...it }))
+  )
+  const [demoProductSearch, setDemoProductSearch] = useState('')
+  const [selectedDemoProductId, setSelectedDemoProductId] = useState('')
+  const [demoNoteInput, setDemoNoteInput] = useState('')
+  const [demoQtyInput, setDemoQtyInput] = useState(1)
 
   useEffect(() => {
     setSettings(printerService.getSettings())
+    productService
+      .getActive()
+      .then((list) => {
+        setProducts(list)
+        if (list.length > 0) setSelectedDemoProductId(list[0].id)
+      })
+      .catch(() => {})
   }, [])
+
+  const filteredDemoProducts = useMemo(() => {
+    if (!demoProductSearch.trim()) return products
+    return products.filter((p) => matchSearchWithAcronym(p.name, demoProductSearch))
+  }, [products, demoProductSearch])
+
+  useEffect(() => {
+    if (filteredDemoProducts.length > 0 && !filteredDemoProducts.some((p) => p.id === selectedDemoProductId)) {
+      setSelectedDemoProductId(filteredDemoProducts[0].id)
+    }
+  }, [filteredDemoProducts, selectedDemoProductId])
+
+  const demoOrder: PrintableOrder = useMemo(() => {
+    const subtotal = demoItems.reduce((s, it) => s + it.subtotal, 0)
+    const discount = 0
+    return {
+      ...SAMPLE_PRINT_ORDER,
+      items: demoItems,
+      subtotal,
+      discount,
+      total: Math.max(0, subtotal - discount),
+    }
+  }, [demoItems])
+
+  const handleAddDemoItem = () => {
+    const prod = products.find((p) => p.id === selectedDemoProductId)
+    if (!prod) return
+    const qty = Math.max(1, Number(demoQtyInput) || 1)
+    setDemoItems((prev) => [
+      ...prev,
+      {
+        product_name: prod.name,
+        quantity: qty,
+        unit_price: prod.price,
+        subtotal: prod.price * qty,
+        note: demoNoteInput.trim() || undefined,
+      },
+    ])
+    setDemoNoteInput('')
+    setDemoQtyInput(1)
+  }
+
+  const handleUpdateDemoItemQty = (idx: number, nextQty: number) => {
+    const q = Math.max(1, nextQty)
+    setDemoItems((prev) =>
+      prev.map((it, i) => (i === idx ? { ...it, quantity: q, subtotal: it.unit_price * q } : it))
+    )
+  }
+
+  const handleUpdateDemoItemNote = (idx: number, note: string) => {
+    setDemoItems((prev) =>
+      prev.map((it, i) => (i === idx ? { ...it, note: note || undefined } : it))
+    )
+  }
+
+  const handleRemoveDemoItem = (idx: number) => {
+    setDemoItems((prev) => prev.filter((_, i) => i !== idx))
+  }
 
   const handleSave = () => {
     printerService.saveSettings(settings)
@@ -49,20 +130,20 @@ export default function PrinterPage() {
 
   const handleTestPrint = () => {
     if (previewMode === 'BAR') {
-      printBarTicket(SAMPLE_PRINT_ORDER, settings)
+      printBarTicket(demoOrder, settings)
     } else if (previewMode === 'PICKUP') {
-      printPickupSlip(SAMPLE_PRINT_ORDER, settings)
+      printPickupSlip(demoOrder, settings)
     } else {
-      printReceipt(SAMPLE_PRINT_ORDER, settings, false)
+      printReceipt(demoOrder, settings, false)
     }
   }
 
   const previewHtml =
     previewMode === 'BAR'
-      ? generateBarReceiptHtml(SAMPLE_PRINT_ORDER, settings)
+      ? generateBarReceiptHtml(demoOrder, settings)
       : previewMode === 'PICKUP'
-      ? generatePickupSlipHtml(SAMPLE_PRINT_ORDER, settings)
-      : generateReceiptHtml(SAMPLE_PRINT_ORDER, settings, false)
+      ? generatePickupSlipHtml(demoOrder, settings)
+      : generateReceiptHtml(demoOrder, settings, false)
 
   return (
     <div className="animate-fade-in" style={{ maxWidth: 1200, margin: '0 auto' }}>
@@ -439,11 +520,156 @@ export default function PrinterPage() {
               <button
                 className="btn btn-primary btn-lg"
                 onClick={handleTestPrint}
+                disabled={demoItems.length === 0 && previewMode !== 'PICKUP'}
                 style={{ width: '100%' }}
               >
                 <Printer size={20} />
                 In thử hóa đơn mẫu
               </button>
+            </div>
+          </div>
+
+          {/* Card: Tự chọn món in demo */}
+          <div className="glass-card" style={{ padding: '1.25rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <ListChecks size={18} color="var(--color-coffee-600)" />
+                <h3 style={{ fontSize: '1rem', fontWeight: 600, margin: 0 }}>
+                  Tùy chọn món in thử (Demo)
+                </h3>
+              </div>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setDemoItems(SAMPLE_PRINT_ORDER.items.map((it) => ({ ...it })))}
+                style={{ fontSize: '0.75rem' }}
+              >
+                <RotateCcw size={13} /> Mẫu mặc định
+              </button>
+            </div>
+
+            {/* Thêm món từ menu vào danh sách demo */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '0.875rem', padding: '0.75rem', background: '#f8fafc', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border-light)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: '0.5rem' }}>
+                <input
+                  className="input"
+                  value={demoProductSearch}
+                  onChange={(e) => setDemoProductSearch(e.target.value)}
+                  placeholder="Tìm món (VD: cfn, st)..."
+                  style={{ fontSize: '0.82rem', padding: '0.4rem 0.65rem' }}
+                />
+                <select
+                  className="select"
+                  value={selectedDemoProductId}
+                  onChange={(e) => setSelectedDemoProductId(e.target.value)}
+                  style={{ fontSize: '0.82rem', padding: '0.4rem 0.65rem' }}
+                >
+                  {filteredDemoProducts.length === 0 ? (
+                    <option value="">Không tìm thấy món</option>
+                  ) : (
+                    filteredDemoProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        [{getAcronym(p.name)}] {p.name}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 68px auto', gap: '0.5rem', alignItems: 'center' }}>
+                <input
+                  className="input"
+                  value={demoNoteInput}
+                  onChange={(e) => setDemoNoteInput(e.target.value)}
+                  placeholder="Ghi chú / topping thử (VD: + Trân châu (+5.000) • 70% Đường)"
+                  style={{ fontSize: '0.8rem', padding: '0.4rem 0.65rem' }}
+                />
+                <input
+                  type="number"
+                  min={1}
+                  className="input"
+                  value={demoQtyInput}
+                  onChange={(e) => setDemoQtyInput(Math.max(1, Number(e.target.value) || 1))}
+                  style={{ fontSize: '0.82rem', padding: '0.4rem', textAlign: 'center', fontWeight: 700 }}
+                  title="Số lượng"
+                />
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={handleAddDemoItem}
+                  disabled={!selectedDemoProductId}
+                  style={{ height: '34px' }}
+                >
+                  <Plus size={14} /> Thêm
+                </button>
+              </div>
+            </div>
+
+            {/* Danh sách các món đang có trong bill thử */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', maxHeight: '220px', overflowY: 'auto' }}>
+              {demoItems.length === 0 ? (
+                <div style={{ textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '0.82rem', padding: '0.75rem' }}>
+                  Chưa có món nào. Chọn món ở trên để thêm vào hóa đơn demo.
+                </div>
+              ) : (
+                demoItems.map((it, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: '1fr auto auto',
+                      gap: '0.5rem',
+                      alignItems: 'center',
+                      padding: '0.45rem 0.6rem',
+                      background: '#ffffff',
+                      border: '1px solid var(--color-border-light)',
+                      borderRadius: 'var(--radius-sm)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', minWidth: 0 }}>
+                      <span style={{ fontWeight: 600, fontSize: '0.84rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {it.product_name}
+                      </span>
+                      <input
+                        className="input"
+                        value={it.note || ''}
+                        onChange={(e) => handleUpdateDemoItemNote(idx, e.target.value)}
+                        placeholder="Ghi chú (để trống = không note)..."
+                        style={{ fontSize: '0.75rem', padding: '0.2rem 0.45rem', height: '26px' }}
+                      />
+                    </div>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        style={{ padding: '0.1rem 0.35rem', fontWeight: 700 }}
+                        onClick={() => handleUpdateDemoItemQty(idx, it.quantity - 1)}
+                      >
+                        -
+                      </button>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 800, minWidth: '18px', textAlign: 'center' }}>
+                        {it.quantity}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        style={{ padding: '0.1rem 0.35rem', fontWeight: 700 }}
+                        onClick={() => handleUpdateDemoItemQty(idx, it.quantity + 1)}
+                      >
+                        +
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={{ color: 'var(--color-danger)', padding: '0.2rem' }}
+                      onClick={() => handleRemoveDemoItem(idx)}
+                      title="Xóa món"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 
