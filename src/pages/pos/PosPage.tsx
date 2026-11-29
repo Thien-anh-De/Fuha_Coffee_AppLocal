@@ -28,7 +28,7 @@ import {
 } from 'lucide-react'
 import DailySalesReportSheet from '@/components/DailySalesReportSheet'
 import { printerService } from '@/services/printerService'
-import { printReceipt, printBarTicket, printAutoOnPay, type PrintableOrder } from '@/utils/printer'
+import { printReceipt, printAutoOnPay, type PrintableOrder } from '@/utils/printer'
 
 type SelectedToppingItem = ToppingOption & { qty: number }
 
@@ -888,10 +888,10 @@ export default function PosPage() {
     success('Đã gửi lệnh in tạm tính')
   }
 
-  // Print Bar ticket (phiếu Quầy Pha Chế gọn tiết kiệm giấy)
-  const handlePrintBarTicket = () => {
+  // Print Customer Bill (in riêng bill chi tiết đưa khách khi cần)
+  const handlePrintCustomerBill = () => {
     if (!currentOrder || orderItems.length === 0) return
-    const barData: PrintableOrder = {
+    const billData: PrintableOrder = {
       invoice_number: currentOrder.invoice_number,
       table_name: selectedTable?.name ?? 'Mang về',
       cashier_name: profile?.name ?? 'Thu ngân',
@@ -907,8 +907,9 @@ export default function PosPage() {
       discount,
       total,
     }
-    printBarTicket(barData)
-    success('Đã gửi lệnh in phiếu Quầy Pha Chế (Bar)')
+    const settings = printerService.getSettings()
+    printReceipt(billData, { ...settings, numberOfCopies: 1 }, false)
+    success('Đã gửi lệnh in bill cho khách')
   }
 
   // Back to table selection (bấm Rời bàn / Quay lại)
@@ -1987,15 +1988,15 @@ export default function PosPage() {
                   </button>
                 )}
                 <button
-                  id="btn-print-bar"
+                  id="btn-print-customer"
                   type="button"
                   className="btn btn-secondary"
-                  onClick={handlePrintBarTicket}
-                  title="In bill pha chế gọn cho Quầy Bar"
+                  onClick={handlePrintCustomerBill}
+                  title="In bill chi tiết đưa cho khách"
                   style={{ height: '34px', fontSize: '0.8rem', fontWeight: 600, padding: '0 0.5rem' }}
                 >
                   <Printer size={14} />
-                  In Quầy Bar
+                  In Bill Khách
                 </button>
               </div>
             )}

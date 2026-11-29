@@ -231,7 +231,7 @@ export default function PrinterPage() {
                   onChange={(e) => setSettings({ ...settings, printPickupSlip: e.target.checked })}
                   style={{ width: 16, height: 16, accentColor: 'var(--color-coffee-600)', cursor: 'pointer' }}
                 />
-                <span>In thêm Phiếu Mã hóa đơn mini khi thanh toán (thay thế thẻ bàn)</span>
+                <span>In thêm Phiếu Mã hóa đơn số to (thay thẻ bàn — tự động in cùng Bill Bar)</span>
               </label>
 
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', cursor: 'pointer', fontSize: '0.875rem' }}>

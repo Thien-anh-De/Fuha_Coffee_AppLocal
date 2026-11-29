@@ -85,9 +85,8 @@ function stripToppingPrices(note: string): string {
  */
 function getShortInvoiceCode(invoiceNumber?: string): string {
   if (!invoiceNumber) return 'TẠM TÍNH'
-  const parts = invoiceNumber.split('-')
-  const tail = parts[parts.length - 1]
-  return tail && /^\d+$/.test(tail) ? `#${tail}` : invoiceNumber
+  const match = invoiceNumber.match(/(\d+)$/)
+  return match ? `#${match[1]}` : invoiceNumber
 }
 
 function formatTimeOnly(dateStr?: string): string {
@@ -399,14 +398,12 @@ export function generateBarReceiptHtml(
   const isK58 = settings.paperSize === 'K58'
   const paperWidth = isK58 ? '48mm' : '70mm'
 
-  // Size chữ quầy Bar: đủ rõ ràng, không quá to
-  const fontSize = isK58 ? '11px' : '12px'
+  // Size chữ quầy Bar: tên món & số lượng nổi bật rõ ràng, vẫn gọn tiết kiệm giấy
+  const itemSize = isK58 ? '13.5px' : '15.5px'
   const metaSize = isK58 ? '9.5px' : '10.5px'
-  const toppingSize = isK58 ? '10.5px' : '11.5px'
-  const headerSize = isK58 ? '12px' : '13px'
-  const heroCodeSize = isK58 ? '15px' : '17px'
-  const qtyWidth = isK58 ? '22px' : '26px'
-  const priceWidth = isK58 ? '46px' : '54px'
+  const toppingSize = isK58 ? '11.5px' : '13px'
+  const headerSize = isK58 ? '14px' : '16px'
+  const heroCodeSize = isK58 ? '17px' : '20px'
 
   const rawTableName = (order.table_name || '').trim()
   let displayTableName = 'BÀN: --'
@@ -423,28 +420,37 @@ export function generateBarReceiptHtml(
   const timeIn = formatTimeOnly(order.created_at)
 
   const itemsHtml = order.items
-    .map((item) => {
+    .map((item, idx) => {
       const strippedNote = item.note ? stripToppingPrices(item.note) : ''
       const hasNote = Boolean(strippedNote)
       const hasMultiQty = item.quantity > 1
+      const isEmphasized = hasNote || hasMultiQty
+      const nameWeight = isEmphasized ? '900' : '400'
+      const isLast = idx === order.items.length - 1
 
-      const qtyHtml = hasMultiQty
-        ? `<span style="display: inline-block; background: #000; color: #fff; font-weight: 800; padding: 0 5px; border-radius: 2px; line-height: 1.35;">${item.quantity}</span>`
-        : `<span style="font-weight: 700;">${item.quantity}</span>`
+      const qtyBadge = hasMultiQty
+        ? `<span style="display: inline-block; background: #000; color: #fff; font-weight: 900; font-size: ${itemSize}; padding: 0 6px; border-radius: 3px; line-height: 1.3;">x${item.quantity}</span>`
+        : `<span style="font-weight: ${nameWeight}; font-size: ${itemSize}; color: #000;">x${item.quantity}</span>`
 
       return `
-      <tr>
-        <td style="padding: 3px 2px 3px 0; word-break: break-word; overflow-wrap: break-word; vertical-align: top;">
-          <div style="font-weight: 700; color: #000; line-height: 1.25;">${escapeHtml(item.product_name)}</div>
-          ${
-            hasNote
-              ? `<div style="display: inline-block; font-size: ${toppingSize}; color: #000; font-weight: 800; border: 1.2px solid #000; border-radius: 2px; padding: 1px 4px; margin-top: 2px; line-height: 1.25;">${formatReceiptNote(strippedNote)}</div>`
-              : ''
-          }
-        </td>
-        <td style="padding: 3px 0; text-align: center; white-space: nowrap; vertical-align: top;">${qtyHtml}</td>
-        <td style="padding: 3px 0; text-align: right; white-space: nowrap; vertical-align: top; font-size: ${metaSize}; font-weight: 600;">${formatReceiptPrice(item.subtotal)}</td>
-      </tr>
+      <div style="padding: 5px 0; ${isLast ? '' : 'border-bottom: 1px dashed #999;'}">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;">
+          <div style="font-size: ${itemSize}; font-weight: ${nameWeight}; color: #000; line-height: 1.25; word-break: break-word; overflow-wrap: break-word; flex: 1;">
+            ${escapeHtml(item.product_name)}
+          </div>
+          <div style="white-space: nowrap; flex-shrink: 0;">
+            ${qtyBadge}
+          </div>
+          <div style="font-size: ${metaSize}; font-weight: ${isEmphasized ? '600' : '400'}; color: #222; white-space: nowrap; padding-top: 2px; min-width: ${isK58 ? '38px' : '44px'}; text-align: right;">
+            ${formatReceiptPrice(item.subtotal)}
+          </div>
+        </div>
+        ${
+          hasNote
+            ? `<div style="display: inline-block; font-size: ${toppingSize}; color: #000; font-weight: 800; border: 1.5px solid #000; border-radius: 3px; padding: 2px 6px; margin-top: 3px; line-height: 1.25;">${formatReceiptNote(strippedNote)}</div>`
+            : ''
+        }
+      </div>
     `
     })
     .join('')
@@ -455,7 +461,7 @@ export function generateBarReceiptHtml(
       max-width: ${paperWidth};
       margin: 0 auto;
       font-family: Arial, 'Segoe UI', Tahoma, Helvetica, sans-serif;
-      font-size: ${fontSize};
+      font-size: ${itemSize};
       line-height: 1.25;
       color: #000;
       background: #fff;
@@ -466,36 +472,22 @@ export function generateBarReceiptHtml(
       -webkit-font-smoothing: antialiased;
     ">
       <!-- Header gọn cho Bar: Bàn / Số phiếu + Giờ vào + Mã HĐ -->
-      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 4px; border-bottom: 1.5px solid #000; padding-bottom: 3px; margin-bottom: 3px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 4px; border-bottom: 2px solid #000; padding-bottom: 3px; margin-bottom: 3px;">
         ${
           settings.invoiceNumberMode
             ? `<span style="font-size: ${heroCodeSize}; font-weight: 900; letter-spacing: 0.4px;">${escapeHtml(getShortInvoiceCode(order.invoice_number))}</span>`
-            : `<span style="font-size: ${headerSize}; font-weight: 800; text-transform: uppercase;">${escapeHtml(displayTableName)}</span>`
+            : `<span style="font-size: ${headerSize}; font-weight: 900; text-transform: uppercase;">${escapeHtml(displayTableName)}</span>`
         }
         <span style="font-size: ${metaSize}; font-weight: 700;">Vào: ${escapeHtml(timeIn)}</span>
       </div>
-      <div style="font-size: ${metaSize}; margin-bottom: 4px; display: flex; justify-content: space-between;">
+      <div style="font-size: ${metaSize}; margin-bottom: 4px; padding-bottom: 3px; border-bottom: 1px dashed #000; display: flex; justify-content: space-between;">
         <span><strong>Mã HĐ:</strong> ${escapeHtml(order.invoice_number || 'Tạm')}</span>
         <span><strong>PHA CHẾ</strong></span>
       </div>
 
-      <table style="width: 100%; border-collapse: collapse; font-size: ${fontSize}; table-layout: fixed;">
-        <colgroup>
-          <col style="width: auto;" />
-          <col style="width: ${qtyWidth};" />
-          <col style="width: ${priceWidth};" />
-        </colgroup>
-        <thead>
-          <tr style="border-top: 1px dashed #000; border-bottom: 1px dashed #000;">
-            <th style="text-align: left; padding: 2px 0; font-weight: 700; font-size: ${metaSize};">Món / Topping</th>
-            <th style="text-align: center; padding: 2px 0; font-weight: 700; font-size: ${metaSize};">SL</th>
-            <th style="text-align: right; padding: 2px 0; font-weight: 700; font-size: ${metaSize};">Giá</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${itemsHtml}
-        </tbody>
-      </table>
+      <div>
+        ${itemsHtml}
+      </div>
     </div>
   `
 }
@@ -611,7 +603,7 @@ export function printBarTicket(
 }
 
 /**
- * Sinh mã HTML cho Phiếu Mã Hóa Đơn mini (thay thẻ bàn) - siêu gọn tiết kiệm giấy (~2-3cm)
+ * Sinh mã HTML cho Phiếu Mã Hóa Đơn (thay thẻ bàn) - số to rõ như phiếu thứ tự bệnh viện
  */
 export function generatePickupSlipHtml(
   order: PrintableOrder,
@@ -619,9 +611,10 @@ export function generatePickupSlipHtml(
 ): string {
   const isK58 = settings.paperSize === 'K58'
   const paperWidth = isK58 ? '48mm' : '70mm'
-  const codeSize = isK58 ? '20px' : '24px'
+  const codeSize = isK58 ? '38px' : '48px'
   const metaSize = isK58 ? '9.5px' : '10.5px'
-  const shortCode = getShortInvoiceCode(order.invoice_number)
+  const labelSize = isK58 ? '11px' : '12.5px'
+  const shortCode = getShortInvoiceCode(order.invoice_number).replace(/^#/, '')
   const timeIn = formatTimeOnly(order.created_at)
 
   return `
@@ -632,20 +625,20 @@ export function generatePickupSlipHtml(
       font-family: Arial, 'Segoe UI', Tahoma, Helvetica, sans-serif;
       color: #000;
       background: #fff;
-      padding: 4px 1.5mm 6px 1.5mm;
+      padding: 6px 1.5mm 8px 1.5mm;
       box-sizing: border-box;
       text-align: center;
-      border-top: 1px dashed #000;
-      border-bottom: 1px dashed #000;
+      border: 2px solid #000;
+      border-radius: 4px;
     ">
-      <div style="font-size: ${metaSize}; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;">
-        ${escapeHtml(settings.shopName || 'FUHA CAFE')} · SỐ PHIẾU
+      <div style="font-size: ${labelSize}; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;">
+        ${escapeHtml(settings.shopName || 'FUHA CAFE')} · SỐ THỨ TỰ
       </div>
-      <div style="font-size: ${codeSize}; font-weight: 900; letter-spacing: 1px; margin: 2px 0; line-height: 1.1;">
+      <div style="font-size: ${codeSize}; font-weight: 900; letter-spacing: 2px; margin: 4px 0; line-height: 1.05; color: #000;">
         ${escapeHtml(shortCode)}
       </div>
-      <div style="font-size: ${metaSize}; color: #000;">
-        Mã: ${escapeHtml(order.invoice_number || '--')} · ${escapeHtml(timeIn)}
+      <div style="font-size: ${metaSize}; font-weight: 600; color: #000; border-top: 1px dashed #000; padding-top: 3px; margin-top: 2px;">
+        Mã HĐ: ${escapeHtml(order.invoice_number || '--')} · ${escapeHtml(timeIn)}
       </div>
     </div>
   `
