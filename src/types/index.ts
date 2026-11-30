@@ -538,10 +538,65 @@ export interface StockMovement {
   total_cost: number
   reference_type?: string | null
   reference_id?: string | null
+  detail_json?: string | null
   created_by?: string | null
   created_by_name?: string | null
   note?: string | null
   created_at: string
+}
+
+export interface ShiftUsageVoucherItem {
+  id: string
+  voucher_id: string
+  material_id: string
+  material_name: string
+  base_unit: string
+  used_unit: string
+  used_qty: number
+  use_purchase_unit: boolean
+  factor: number
+  base_qty: number
+  note?: string | null
+}
+
+export interface ShiftUsageVoucher {
+  id: string
+  code: string
+  usage_date: string
+  note?: string | null
+  created_by?: string | null
+  created_by_name?: string | null
+  created_at: string
+  updated_at: string
+  items: ShiftUsageVoucherItem[]
+}
+
+export interface ImportVoucherItem {
+  id: string
+  voucher_id: string
+  material_id: string
+  material_name: string
+  base_unit: string
+  import_unit: string
+  input_qty: number
+  factor: number
+  base_qty: number
+  unit_price: number
+  total_cost: number
+  note?: string | null
+}
+
+export interface ImportVoucher {
+  id: string
+  code: string
+  import_date: string
+  total_amount: number
+  note?: string | null
+  created_by?: string | null
+  created_by_name?: string | null
+  created_at: string
+  updated_at: string
+  items: ImportVoucherItem[]
 }
 
 export interface MaterialLedgerRow {

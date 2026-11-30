@@ -281,6 +281,58 @@ export function setupMaterialTables(db) {
       note TEXT
     );
 
+    CREATE TABLE IF NOT EXISTS shift_usage_vouchers (
+      id TEXT PRIMARY KEY,
+      code TEXT NOT NULL,
+      usage_date TEXT NOT NULL,
+      note TEXT,
+      created_by TEXT REFERENCES profiles(id) ON DELETE SET NULL,
+      created_by_name TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+    );
+
+    CREATE TABLE IF NOT EXISTS shift_usage_voucher_items (
+      id TEXT PRIMARY KEY,
+      voucher_id TEXT NOT NULL REFERENCES shift_usage_vouchers(id) ON DELETE CASCADE,
+      material_id TEXT NOT NULL REFERENCES materials(id) ON DELETE RESTRICT,
+      material_name TEXT NOT NULL,
+      base_unit TEXT NOT NULL,
+      used_unit TEXT NOT NULL,
+      used_qty REAL NOT NULL,
+      use_purchase_unit INTEGER NOT NULL DEFAULT 0,
+      factor REAL NOT NULL DEFAULT 1,
+      base_qty REAL NOT NULL,
+      note TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS import_vouchers (
+      id TEXT PRIMARY KEY,
+      code TEXT NOT NULL,
+      import_date TEXT NOT NULL,
+      total_amount REAL NOT NULL DEFAULT 0,
+      note TEXT,
+      created_by TEXT REFERENCES profiles(id) ON DELETE SET NULL,
+      created_by_name TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+    );
+
+    CREATE TABLE IF NOT EXISTS import_voucher_items (
+      id TEXT PRIMARY KEY,
+      voucher_id TEXT NOT NULL REFERENCES import_vouchers(id) ON DELETE CASCADE,
+      material_id TEXT NOT NULL REFERENCES materials(id) ON DELETE RESTRICT,
+      material_name TEXT NOT NULL,
+      base_unit TEXT NOT NULL,
+      import_unit TEXT NOT NULL,
+      input_qty REAL NOT NULL,
+      factor REAL NOT NULL DEFAULT 1,
+      base_qty REAL NOT NULL,
+      unit_price REAL NOT NULL DEFAULT 0,
+      total_cost REAL NOT NULL DEFAULT 0,
+      note TEXT
+    );
+
     CREATE INDEX IF NOT EXISTS idx_materials_type ON materials(item_type);
     CREATE INDEX IF NOT EXISTS idx_mat_recipe_parent ON material_recipe_items(parent_material_id);
     CREATE INDEX IF NOT EXISTS idx_prod_recipe_prod ON product_recipes(product_id);
@@ -1497,7 +1549,9 @@ export function createMaterialDbMethods(getDatabase) {
       const inputQty = Number(payload?.input_qty)
       if (!Number.isFinite(inputQty) || inputQty <= 0) throw new Error('Số lượng nhập phải lớn hơn 0')
 
-      const factor = payload?.use_purchase_unit ? (Number(mat.conversion_factor) || 1) : 1
+      const factor = payload?.use_purchase_unit
+        ? (Number(payload?.conversion_factor) || Number(mat.conversion_factor) || 1)
+        : 1
       const baseQty = roundQty(inputQty * factor)
       const totalCost = Math.max(0, Number(payload?.total_cost) || 0)
 
@@ -1521,32 +1575,1090 @@ export function createMaterialDbMethods(getDatabase) {
         `).run(newStock, newUnitCost, mat.id)
 
         const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
-        const unitLabel = payload?.use_purchase_unit ? (mat.purchase_unit || mat.unit) : mat.unit
+        const unitLabel = payload?.use_purchase_unit ? (payload?.purchase_unit || mat.purchase_unit || mat.unit) : mat.unit
         const noteText = payload?.note
           ? String(payload.note)
           : `Nhập ${inputQty} ${unitLabel}${factor !== 1 ? ` (= ${baseQty} ${mat.unit})` : ''}`
 
-        db.prepare(`
-          INSERT INTO stock_movements (
-            id, material_id, material_name, unit, movement_type, qty_change,
-            balance_after, unit_cost, total_cost, reference_type, reference_id,
-            created_by, created_by_name, note
-          ) VALUES (?, ?, ?, ?, 'IMPORT', ?, ?, ?, ?, 'import', NULL, ?, ?, ?)
-        `).run(
-          'mov-' + crypto.randomUUID(),
-          mat.id,
-          mat.name,
-          mat.unit,
-          baseQty,
-          newStock,
-          baseQty > 0 ? roundQty(totalCost / baseQty) : newUnitCost,
-          Math.round(totalCost),
-          safeUserId,
-          userName,
-          noteText
-        )
+        const importDt = toLocalSqlDatetime(payload?.import_date, false)
+        const todayDt = toLocalSqlDatetime(new Date().toISOString().slice(0, 10), false)
+        const useCustomDt = importDt && importDt.slice(0, 10) !== todayDt?.slice(0, 10)
+        const customCreatedAt = useCustomDt ? `${importDt.slice(0, 10)} 08:00:00` : null
+
+        const detailJson = JSON.stringify({
+          import_date: payload?.import_date || new Date().toISOString().slice(0, 10),
+          input_qty: inputQty,
+          import_unit: unitLabel,
+          factor,
+          import_unit_price: inputQty > 0 ? Math.round(totalCost / inputQty) : 0,
+          total_cost: Math.round(totalCost),
+        })
+
+        if (customCreatedAt) {
+          db.prepare(`
+            INSERT INTO stock_movements (
+              id, material_id, material_name, unit, movement_type, qty_change,
+              balance_after, unit_cost, total_cost, reference_type, reference_id,
+              detail_json, created_by, created_by_name, note, created_at
+            ) VALUES (?, ?, ?, ?, 'IMPORT', ?, ?, ?, ?, 'import', NULL, ?, ?, ?, ?, ?)
+          `).run(
+            'mov-' + crypto.randomUUID(),
+            mat.id,
+            mat.name,
+            mat.unit,
+            baseQty,
+            newStock,
+            baseQty > 0 ? roundQty(totalCost / baseQty) : newUnitCost,
+            Math.round(totalCost),
+            detailJson,
+            safeUserId,
+            userName,
+            noteText,
+            customCreatedAt
+          )
+        } else {
+          db.prepare(`
+            INSERT INTO stock_movements (
+              id, material_id, material_name, unit, movement_type, qty_change,
+              balance_after, unit_cost, total_cost, reference_type, reference_id,
+              detail_json, created_by, created_by_name, note
+            ) VALUES (?, ?, ?, ?, 'IMPORT', ?, ?, ?, ?, 'import', NULL, ?, ?, ?, ?)
+          `).run(
+            'mov-' + crypto.randomUUID(),
+            mat.id,
+            mat.name,
+            mat.unit,
+            baseQty,
+            newStock,
+            baseQty > 0 ? roundQty(totalCost / baseQty) : newUnitCost,
+            Math.round(totalCost),
+            detailJson,
+            safeUserId,
+            userName,
+            noteText
+          )
+        }
 
         return this.getMaterials(true).find((m) => m.id === mat.id)
+      })
+    },
+
+    importStockBatch(payload) {
+      const db = getDatabase()
+      const items = Array.isArray(payload?.items) ? payload.items : []
+      if (items.length === 0) {
+        throw new Error('Vui lòng nhập ít nhất 1 dòng nguyên vật liệu')
+      }
+
+      return runInTransaction(db, () => {
+        const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
+        const todayStr = new Date().toISOString().slice(0, 10)
+        const batchId = 'imp-' + crypto.randomUUID().substring(0, 8)
+        let importedCount = 0
+        let createdMaterialsCount = 0
+        let totalAmount = 0
+
+        const findByNameStmt = db.prepare("SELECT * FROM materials WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1")
+        const findByIdStmt = db.prepare("SELECT * FROM materials WHERE id = ?")
+        const insertMatStmt = db.prepare(`
+          INSERT INTO materials (
+            id, code, name, item_type, unit, purchase_unit, conversion_factor,
+            yield_qty, deduction_mode, current_stock, min_stock, unit_cost, active, note
+          ) VALUES (?, NULL, ?, 'RAW', ?, ?, ?, 1, 'EXPLODE_ON_SALE', 0, 0, 0, 1, ?)
+        `)
+        const updateMatStockStmt = db.prepare(`
+          UPDATE materials
+          SET current_stock = ?, unit_cost = ?, purchase_unit = ?, conversion_factor = ?, updated_at = datetime('now', 'localtime')
+          WHERE id = ?
+        `)
+
+        for (let idx = 0; idx < items.length; idx++) {
+          const row = items[idx]
+          const inputQty = Number(row?.input_qty)
+          if (!Number.isFinite(inputQty) || inputQty <= 0) {
+            throw new Error(`Dòng ${idx + 1}: Số lượng nhập phải lớn hơn 0`)
+          }
+
+          let mat = row?.material_id ? findByIdStmt.get(row.material_id) : null
+          const rawName = String(row?.material_name || '').trim()
+
+          if (!mat) {
+            if (!rawName) {
+              throw new Error(`Dòng ${idx + 1}: Vui lòng chọn hoặc nhập tên nguyên vật liệu`)
+            }
+            mat = findByNameStmt.get(rawName)
+            if (!mat) {
+              const newId = 'mat-' + crypto.randomUUID().substring(0, 8)
+              const baseUnit = String(row?.unit || 'g').trim() || 'g'
+              const pUnit = String(row?.purchase_unit || baseUnit).trim() || baseUnit
+              const conv = Math.max(0.0001, Number(row?.conversion_factor) || 1)
+              insertMatStmt.run(newId, rawName, baseUnit, pUnit, conv, row?.note ? String(row.note).trim() : null)
+              mat = findByIdStmt.get(newId)
+              createdMaterialsCount++
+            }
+          }
+
+          const usePurchase = row?.use_purchase_unit !== false
+          const rowConv = Number(row?.conversion_factor)
+          const factor = usePurchase ? (Number.isFinite(rowConv) && rowConv > 0 ? rowConv : (Number(mat.conversion_factor) || 1)) : 1
+          const baseQty = roundQty(inputQty * factor)
+          const unitPrice = Math.max(0, Number(row?.unit_price) || 0)
+          const rowTotalCost = row?.total_cost !== undefined && row?.total_cost !== null
+            ? Math.max(0, Math.round(Number(row.total_cost) || 0))
+            : Math.round(inputQty * unitPrice)
+
+          const oldStock = Number(mat.current_stock) || 0
+          const oldUnitCost = Number(mat.unit_cost) || 0
+          const newStock = roundQty(oldStock + baseQty)
+
+          let newUnitCost = oldUnitCost
+          const denom = Math.max(0, oldStock) + baseQty
+          if (rowTotalCost > 0 && denom > 0) {
+            const oldVal = Math.max(0, oldStock) * oldUnitCost
+            newUnitCost = roundQty((oldVal + rowTotalCost) / denom)
+          }
+
+          const nextPurchaseUnit = usePurchase && row?.purchase_unit
+            ? String(row.purchase_unit).trim()
+            : (mat.purchase_unit || mat.unit)
+          const nextConvFactor = usePurchase && Number.isFinite(rowConv) && rowConv > 0
+            ? rowConv
+            : (Number(mat.conversion_factor) || 1)
+
+          updateMatStockStmt.run(newStock, newUnitCost, nextPurchaseUnit, nextConvFactor, mat.id)
+
+          const unitLabel = usePurchase ? nextPurchaseUnit : mat.unit
+          const noteText = row?.note && String(row.note).trim()
+            ? String(row.note).trim()
+            : `Nhập ${inputQty} ${unitLabel}${factor !== 1 ? ` (= ${baseQty} ${mat.unit})` : ''}`
+
+          const rawDate = String(row?.import_date || todayStr).trim()
+          const parsedDt = toLocalSqlDatetime(rawDate, false)
+          const datePart = parsedDt ? parsedDt.slice(0, 10) : todayStr
+          const isToday = datePart === todayStr
+
+          const detailJson = JSON.stringify({
+            import_date: datePart,
+            input_qty: inputQty,
+            import_unit: unitLabel,
+            factor,
+            import_unit_price: Math.round(unitPrice || (inputQty > 0 ? rowTotalCost / inputQty : 0)),
+            total_cost: rowTotalCost,
+          })
+
+          if (!isToday) {
+            db.prepare(`
+              INSERT INTO stock_movements (
+                id, material_id, material_name, unit, movement_type, qty_change,
+                balance_after, unit_cost, total_cost, reference_type, reference_id,
+                detail_json, created_by, created_by_name, note, created_at
+              ) VALUES (?, ?, ?, ?, 'IMPORT', ?, ?, ?, ?, 'import_batch', ?, ?, ?, ?, ?, ?)
+            `).run(
+              'mov-' + crypto.randomUUID(),
+              mat.id,
+              mat.name,
+              mat.unit,
+              baseQty,
+              newStock,
+              baseQty > 0 ? roundQty(rowTotalCost / baseQty) : newUnitCost,
+              rowTotalCost,
+              batchId,
+              detailJson,
+              safeUserId,
+              userName,
+              noteText,
+              `${datePart} 08:00:00`
+            )
+          } else {
+            db.prepare(`
+              INSERT INTO stock_movements (
+                id, material_id, material_name, unit, movement_type, qty_change,
+                balance_after, unit_cost, total_cost, reference_type, reference_id,
+                detail_json, created_by, created_by_name, note
+              ) VALUES (?, ?, ?, ?, 'IMPORT', ?, ?, ?, ?, 'import_batch', ?, ?, ?, ?, ?)
+            `).run(
+              'mov-' + crypto.randomUUID(),
+              mat.id,
+              mat.name,
+              mat.unit,
+              baseQty,
+              newStock,
+              baseQty > 0 ? roundQty(rowTotalCost / baseQty) : newUnitCost,
+              rowTotalCost,
+              batchId,
+              detailJson,
+              safeUserId,
+              userName,
+              noteText
+            )
+          }
+
+          importedCount++
+          totalAmount += rowTotalCost
+        }
+
+        return {
+          success: true,
+          batchId,
+          importedCount,
+          createdMaterialsCount,
+          totalAmount,
+        }
+      })
+    },
+
+    getImportVouchers(filters = {}) {
+      const db = getDatabase()
+      const where = []
+      const params = []
+      if (filters.from) { where.push("import_date >= ?"); params.push(String(filters.from).slice(0, 10)) }
+      if (filters.to) { where.push("import_date <= ?"); params.push(String(filters.to).slice(0, 10)) }
+      const sql = `SELECT * FROM import_vouchers ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY import_date DESC, created_at DESC LIMIT 200`
+      const list = db.prepare(sql).all(...params)
+      const getItems = db.prepare("SELECT * FROM import_voucher_items WHERE voucher_id = ? ORDER BY rowid ASC")
+      return list.map((v) => ({
+        ...v,
+        total_amount: Math.round(Number(v.total_amount) || 0),
+        items: getItems.all(v.id).map((it) => ({
+          ...it,
+          input_qty: roundQty(it.input_qty),
+          factor: Number(it.factor) || 1,
+          base_qty: roundQty(it.base_qty),
+          unit_price: Math.round(Number(it.unit_price) || 0),
+          total_cost: Math.round(Number(it.total_cost) || 0),
+        })),
+      }))
+    },
+
+    createImportVoucher(payload) {
+      const db = getDatabase()
+      const items = Array.isArray(payload?.items) ? payload.items : []
+      if (items.length === 0) throw new Error('Vui lòng nhập ít nhất 1 nguyên liệu vào phiếu')
+
+      return runInTransaction(db, () => {
+        const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
+        const todayStr = new Date().toISOString().slice(0, 10)
+        const rawDate = String(payload?.import_date || todayStr).trim().slice(0, 10)
+        const importDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayStr
+        const isToday = importDate === todayStr
+
+        const countRow = db.prepare("SELECT COALESCE(MAX(CAST(SUBSTR(code, 4) AS INTEGER)), 0) as m FROM import_vouchers WHERE code LIKE 'PN-%'").get()
+        const nextNum = (Number(countRow?.m) || 0) + 1
+        const code = `PN-${String(nextNum).padStart(4, '0')}`
+        const voucherId = 'pn-' + crypto.randomUUID().substring(0, 8)
+
+        db.prepare(`
+          INSERT INTO import_vouchers (id, code, import_date, total_amount, note, created_by, created_by_name)
+          VALUES (?, ?, ?, 0, ?, ?, ?)
+        `).run(voucherId, code, importDate, payload?.note ? String(payload.note).trim() : null, safeUserId, userName)
+
+        const findById = db.prepare("SELECT * FROM materials WHERE id = ?")
+        const findByName = db.prepare("SELECT * FROM materials WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1")
+        const insertMat = db.prepare(`
+          INSERT INTO materials (
+            id, code, name, item_type, unit, purchase_unit, conversion_factor,
+            yield_qty, deduction_mode, current_stock, min_stock, unit_cost, active, note
+          ) VALUES (?, NULL, ?, 'RAW', ?, ?, ?, 1, 'EXPLODE_ON_SALE', 0, 0, 0, 1, ?)
+        `)
+        const updMat = db.prepare("UPDATE materials SET current_stock = ?, unit_cost = ?, updated_at = datetime('now', 'localtime') WHERE id = ?")
+        const insItem = db.prepare(`
+          INSERT INTO import_voucher_items (
+            id, voucher_id, material_id, material_name, base_unit, import_unit, input_qty, factor, base_qty, unit_price, total_cost, note
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `)
+
+        let totalAmount = 0
+
+        for (let idx = 0; idx < items.length; idx++) {
+          const row = items[idx]
+          const inputQty = Number(row?.input_qty)
+          if (!Number.isFinite(inputQty) || inputQty <= 0) {
+            throw new Error(`Dòng ${idx + 1}: Số lượng nhập phải lớn hơn 0`)
+          }
+
+          let mat = row?.material_id ? findById.get(row.material_id) : null
+          const rawName = String(row?.material_name || '').trim()
+          if (!mat) {
+            if (!rawName) throw new Error(`Dòng ${idx + 1}: Vui lòng chọn hoặc nhập tên nguyên vật liệu`)
+            mat = findByName.get(rawName)
+            if (!mat) {
+              const newId = 'mat-' + crypto.randomUUID().substring(0, 8)
+              const baseUnit = String(row?.unit || 'g').trim() || 'g'
+              const pUnit = String(row?.purchase_unit || baseUnit).trim() || baseUnit
+              const conv = Math.max(0.0001, Number(row?.conversion_factor) || 1)
+              insertMat.run(newId, rawName, baseUnit, pUnit, conv, null)
+              mat = findById.get(newId)
+            }
+          }
+
+          const usePurchase = row?.use_purchase_unit !== false
+          const factor = usePurchase ? (Number(mat.conversion_factor) || 1) : 1
+          const importUnit = usePurchase ? (mat.purchase_unit || mat.unit) : mat.unit
+          const baseQty = roundQty(inputQty * factor)
+          const unitPrice = Math.max(0, Number(row?.unit_price) || 0)
+          const rowTotalCost = row?.total_cost !== undefined && row?.total_cost !== null
+            ? Math.max(0, Math.round(Number(row.total_cost) || 0))
+            : Math.round(inputQty * unitPrice)
+
+          const oldStock = Number(mat.current_stock) || 0
+          const oldUnitCost = Number(mat.unit_cost) || 0
+          const newStock = roundQty(oldStock + baseQty)
+          let newUnitCost = oldUnitCost
+          const denom = Math.max(0, oldStock) + baseQty
+          if (rowTotalCost > 0 && denom > 0) {
+            const oldVal = Math.max(0, oldStock) * oldUnitCost
+            newUnitCost = roundQty((oldVal + rowTotalCost) / denom)
+          }
+
+          updMat.run(newStock, newUnitCost, mat.id)
+          insItem.run(
+            'pni-' + crypto.randomUUID().substring(0, 8),
+            voucherId,
+            mat.id,
+            mat.name,
+            mat.unit,
+            importUnit,
+            inputQty,
+            factor,
+            baseQty,
+            Math.round(unitPrice || (inputQty > 0 ? rowTotalCost / inputQty : 0)),
+            rowTotalCost,
+            row?.note ? String(row.note).trim() : null
+          )
+
+          const noteText = row?.note && String(row.note).trim()
+            ? `${code}: ${String(row.note).trim()}`
+            : `${code}: Nhập ${inputQty} ${importUnit}`
+
+          const detailJson = JSON.stringify({
+            voucher_code: code,
+            import_date: importDate,
+            input_qty: inputQty,
+            import_unit: importUnit,
+            factor,
+            import_unit_price: Math.round(unitPrice || (inputQty > 0 ? rowTotalCost / inputQty : 0)),
+            total_cost: rowTotalCost,
+          })
+
+          if (!isToday) {
+            db.prepare(`
+              INSERT INTO stock_movements (
+                id, material_id, material_name, unit, movement_type, qty_change,
+                balance_after, unit_cost, total_cost, reference_type, reference_id,
+                detail_json, created_by, created_by_name, note, created_at
+              ) VALUES (?, ?, ?, ?, 'IMPORT', ?, ?, ?, ?, 'import_voucher', ?, ?, ?, ?, ?, ?)
+            `).run(
+              'mov-' + crypto.randomUUID(),
+              mat.id,
+              mat.name,
+              mat.unit,
+              baseQty,
+              newStock,
+              baseQty > 0 ? roundQty(rowTotalCost / baseQty) : newUnitCost,
+              rowTotalCost,
+              voucherId,
+              detailJson,
+              safeUserId,
+              userName,
+              noteText,
+              `${importDate} 08:00:00`
+            )
+          } else {
+            db.prepare(`
+              INSERT INTO stock_movements (
+                id, material_id, material_name, unit, movement_type, qty_change,
+                balance_after, unit_cost, total_cost, reference_type, reference_id,
+                detail_json, created_by, created_by_name, note
+              ) VALUES (?, ?, ?, ?, 'IMPORT', ?, ?, ?, ?, 'import_voucher', ?, ?, ?, ?, ?)
+            `).run(
+              'mov-' + crypto.randomUUID(),
+              mat.id,
+              mat.name,
+              mat.unit,
+              baseQty,
+              newStock,
+              baseQty > 0 ? roundQty(rowTotalCost / baseQty) : newUnitCost,
+              rowTotalCost,
+              voucherId,
+              detailJson,
+              safeUserId,
+              userName,
+              noteText
+            )
+          }
+
+          totalAmount += rowTotalCost
+        }
+
+        db.prepare("UPDATE import_vouchers SET total_amount = ? WHERE id = ?").run(Math.round(totalAmount), voucherId)
+        return this.getImportVouchers().find((v) => v.id === voucherId)
+      })
+    },
+
+    updateImportVoucher(voucherId, payload) {
+      const db = getDatabase()
+      const items = Array.isArray(payload?.items) ? payload.items : []
+      if (items.length === 0) throw new Error('Phiếu phải có ít nhất 1 nguyên liệu')
+
+      return runInTransaction(db, () => {
+        const existing = db.prepare("SELECT * FROM import_vouchers WHERE id = ?").get(voucherId)
+        if (!existing) throw new Error('Không tìm thấy phiếu nhập hàng này')
+
+        // 1. Hoàn tác toàn bộ số lượng nhập cũ của phiếu này
+        const oldMovs = db.prepare("SELECT * FROM stock_movements WHERE reference_type = 'import_voucher' AND reference_id = ?").all(voucherId)
+        const findById = db.prepare("SELECT * FROM materials WHERE id = ?")
+        const updMat = db.prepare("UPDATE materials SET current_stock = ?, unit_cost = ?, updated_at = datetime('now', 'localtime') WHERE id = ?")
+        const updMatStockOnly = db.prepare("UPDATE materials SET current_stock = ?, updated_at = datetime('now', 'localtime') WHERE id = ?")
+
+        for (const om of oldMovs) {
+          const mat = findById.get(om.material_id)
+          if (mat) {
+            const restored = roundQty((Number(mat.current_stock) || 0) - Number(om.qty_change))
+            updMatStockOnly.run(restored, mat.id)
+          }
+        }
+        db.prepare("DELETE FROM stock_movements WHERE reference_type = 'import_voucher' AND reference_id = ?").run(voucherId)
+        db.prepare("DELETE FROM import_voucher_items WHERE voucher_id = ?").run(voucherId)
+
+        // 2. Áp dụng dòng mới
+        const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
+        const todayStr = new Date().toISOString().slice(0, 10)
+        const rawDate = String(payload?.import_date || existing.import_date).trim().slice(0, 10)
+        const importDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : existing.import_date
+        const isToday = importDate === todayStr
+
+        const findByName = db.prepare("SELECT * FROM materials WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1")
+        const insertMat = db.prepare(`
+          INSERT INTO materials (
+            id, code, name, item_type, unit, purchase_unit, conversion_factor,
+            yield_qty, deduction_mode, current_stock, min_stock, unit_cost, active, note
+          ) VALUES (?, NULL, ?, 'RAW', ?, ?, ?, 1, 'EXPLODE_ON_SALE', 0, 0, 0, 1, ?)
+        `)
+        const insItem = db.prepare(`
+          INSERT INTO import_voucher_items (
+            id, voucher_id, material_id, material_name, base_unit, import_unit, input_qty, factor, base_qty, unit_price, total_cost, note
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `)
+
+        let totalAmount = 0
+
+        for (let idx = 0; idx < items.length; idx++) {
+          const row = items[idx]
+          const inputQty = Number(row?.input_qty)
+          if (!Number.isFinite(inputQty) || inputQty <= 0) {
+            throw new Error(`Dòng ${idx + 1}: Số lượng nhập phải lớn hơn 0`)
+          }
+
+          let mat = row?.material_id ? findById.get(row.material_id) : null
+          const rawName = String(row?.material_name || '').trim()
+          if (!mat) {
+            if (!rawName) throw new Error(`Dòng ${idx + 1}: Vui lòng chọn hoặc nhập tên nguyên vật liệu`)
+            mat = findByName.get(rawName)
+            if (!mat) {
+              const newId = 'mat-' + crypto.randomUUID().substring(0, 8)
+              const baseUnit = String(row?.unit || 'g').trim() || 'g'
+              const pUnit = String(row?.purchase_unit || baseUnit).trim() || baseUnit
+              const conv = Math.max(0.0001, Number(row?.conversion_factor) || 1)
+              insertMat.run(newId, rawName, baseUnit, pUnit, conv, null)
+              mat = findById.get(newId)
+            }
+          }
+
+          const usePurchase = row?.use_purchase_unit !== false
+          const factor = usePurchase ? (Number(mat.conversion_factor) || 1) : 1
+          const importUnit = usePurchase ? (mat.purchase_unit || mat.unit) : mat.unit
+          const baseQty = roundQty(inputQty * factor)
+          const unitPrice = Math.max(0, Number(row?.unit_price) || 0)
+          const rowTotalCost = row?.total_cost !== undefined && row?.total_cost !== null
+            ? Math.max(0, Math.round(Number(row.total_cost) || 0))
+            : Math.round(inputQty * unitPrice)
+
+          const oldStock = Number(mat.current_stock) || 0
+          const oldUnitCost = Number(mat.unit_cost) || 0
+          const newStock = roundQty(oldStock + baseQty)
+          let newUnitCost = oldUnitCost
+          const denom = Math.max(0, oldStock) + baseQty
+          if (rowTotalCost > 0 && denom > 0) {
+            const oldVal = Math.max(0, oldStock) * oldUnitCost
+            newUnitCost = roundQty((oldVal + rowTotalCost) / denom)
+          }
+
+          updMat.run(newStock, newUnitCost, mat.id)
+          insItem.run(
+            'pni-' + crypto.randomUUID().substring(0, 8),
+            voucherId,
+            mat.id,
+            mat.name,
+            mat.unit,
+            importUnit,
+            inputQty,
+            factor,
+            baseQty,
+            Math.round(unitPrice || (inputQty > 0 ? rowTotalCost / inputQty : 0)),
+            rowTotalCost,
+            row?.note ? String(row.note).trim() : null
+          )
+
+          const noteText = row?.note && String(row.note).trim()
+            ? `${existing.code}: ${String(row.note).trim()}`
+            : `${existing.code}: Nhập ${inputQty} ${importUnit}`
+
+          const detailJson = JSON.stringify({
+            voucher_code: existing.code,
+            import_date: importDate,
+            input_qty: inputQty,
+            import_unit: importUnit,
+            factor,
+            import_unit_price: Math.round(unitPrice || (inputQty > 0 ? rowTotalCost / inputQty : 0)),
+            total_cost: rowTotalCost,
+          })
+
+          if (!isToday) {
+            db.prepare(`
+              INSERT INTO stock_movements (
+                id, material_id, material_name, unit, movement_type, qty_change,
+                balance_after, unit_cost, total_cost, reference_type, reference_id,
+                detail_json, created_by, created_by_name, note, created_at
+              ) VALUES (?, ?, ?, ?, 'IMPORT', ?, ?, ?, ?, 'import_voucher', ?, ?, ?, ?, ?, ?)
+            `).run(
+              'mov-' + crypto.randomUUID(),
+              mat.id,
+              mat.name,
+              mat.unit,
+              baseQty,
+              newStock,
+              baseQty > 0 ? roundQty(rowTotalCost / baseQty) : newUnitCost,
+              rowTotalCost,
+              voucherId,
+              detailJson,
+              safeUserId,
+              userName,
+              noteText,
+              `${importDate} 08:00:00`
+            )
+          } else {
+            db.prepare(`
+              INSERT INTO stock_movements (
+                id, material_id, material_name, unit, movement_type, qty_change,
+                balance_after, unit_cost, total_cost, reference_type, reference_id,
+                detail_json, created_by, created_by_name, note
+              ) VALUES (?, ?, ?, ?, 'IMPORT', ?, ?, ?, ?, 'import_voucher', ?, ?, ?, ?, ?)
+            `).run(
+              'mov-' + crypto.randomUUID(),
+              mat.id,
+              mat.name,
+              mat.unit,
+              baseQty,
+              newStock,
+              baseQty > 0 ? roundQty(rowTotalCost / baseQty) : newUnitCost,
+              rowTotalCost,
+              voucherId,
+              detailJson,
+              safeUserId,
+              userName,
+              noteText
+            )
+          }
+
+          totalAmount += rowTotalCost
+        }
+
+        db.prepare(`
+          UPDATE import_vouchers
+          SET import_date = ?, total_amount = ?, note = ?, updated_at = datetime('now', 'localtime')
+          WHERE id = ?
+        `).run(importDate, Math.round(totalAmount), payload?.note ? String(payload.note).trim() : null, voucherId)
+
+        return this.getImportVouchers().find((v) => v.id === voucherId)
+      })
+    },
+
+    deleteImportVoucher(voucherId) {
+      const db = getDatabase()
+      return runInTransaction(db, () => {
+        const existing = db.prepare("SELECT * FROM import_vouchers WHERE id = ?").get(voucherId)
+        if (!existing) throw new Error('Không tìm thấy phiếu nhập hàng này')
+
+        const oldMovs = db.prepare("SELECT * FROM stock_movements WHERE reference_type = 'import_voucher' AND reference_id = ?").all(voucherId)
+        const getMat = db.prepare("SELECT id, current_stock FROM materials WHERE id = ?")
+        const updMat = db.prepare("UPDATE materials SET current_stock = ?, updated_at = datetime('now', 'localtime') WHERE id = ?")
+
+        for (const om of oldMovs) {
+          const mat = getMat.get(om.material_id)
+          if (mat) {
+            const restored = roundQty((Number(mat.current_stock) || 0) - Number(om.qty_change))
+            updMat.run(restored, mat.id)
+          }
+        }
+        db.prepare("DELETE FROM stock_movements WHERE reference_type = 'import_voucher' AND reference_id = ?").run(voucherId)
+        db.prepare("DELETE FROM import_vouchers WHERE id = ?").run(voucherId)
+        return { success: true }
+      })
+    },
+
+    deleteStockImport(movementId) {
+      const db = getDatabase()
+      return runInTransaction(db, () => {
+        const mov = db.prepare("SELECT * FROM stock_movements WHERE id = ?").get(movementId)
+        if (!mov) throw new Error('Không tìm thấy dòng nhập kho này')
+        if (mov.movement_type !== 'IMPORT') throw new Error('Chỉ có thể xóa dòng lịch sử nhập kho')
+
+        const mat = db.prepare("SELECT current_stock FROM materials WHERE id = ?").get(mov.material_id)
+        if (mat) {
+          const nextStock = roundQty((Number(mat.current_stock) || 0) - Number(mov.qty_change))
+          db.prepare("UPDATE materials SET current_stock = ?, updated_at = datetime('now', 'localtime') WHERE id = ?").run(nextStock, mov.material_id)
+        }
+        db.prepare("DELETE FROM stock_movements WHERE id = ?").run(movementId)
+        return { success: true }
+      })
+    },
+
+    recordShiftUsageBatch(payload) {
+      const db = getDatabase()
+      const items = Array.isArray(payload?.items) ? payload.items : []
+      if (items.length === 0) {
+        throw new Error('Vui lòng nhập ít nhất 1 nguyên liệu đã dùng trong ngày')
+      }
+
+      return runInTransaction(db, () => {
+        const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
+        const todayStr = new Date().toISOString().slice(0, 10)
+        const batchId = 'use-' + crypto.randomUUID().substring(0, 8)
+        let deductedCount = 0
+
+        const findByIdStmt = db.prepare("SELECT * FROM materials WHERE id = ?")
+        const updateStockStmt = db.prepare("UPDATE materials SET current_stock = ?, updated_at = datetime('now', 'localtime') WHERE id = ?")
+
+        for (let idx = 0; idx < items.length; idx++) {
+          const row = items[idx]
+          const mat = row?.material_id ? findByIdStmt.get(row.material_id) : null
+          if (!mat) {
+            throw new Error(`Dòng ${idx + 1}: Vui lòng chọn nguyên vật liệu`)
+          }
+
+          const usedQty = Number(row?.used_qty)
+          if (!Number.isFinite(usedQty) || usedQty <= 0) {
+            throw new Error(`Dòng ${idx + 1} (${mat.name}): Số lượng đã dùng phải lớn hơn 0`)
+          }
+
+          const usePurchase = Boolean(row?.use_purchase_unit)
+          const factor = usePurchase ? (Number(mat.conversion_factor) || 1) : 1
+          const baseQty = roundQty(usedQty * factor)
+          const oldStock = Number(mat.current_stock) || 0
+          const newStock = roundQty(oldStock - baseQty)
+          const unitCost = Number(mat.unit_cost) || 0
+          const totalCost = Math.round(baseQty * unitCost)
+
+          updateStockStmt.run(newStock, mat.id)
+
+          const unitLabel = usePurchase ? (mat.purchase_unit || mat.unit) : mat.unit
+          const noteText = row?.note && String(row.note).trim()
+            ? String(row.note).trim()
+            : `Dùng cuối ca: ${usedQty} ${unitLabel}${factor !== 1 ? ` (= ${baseQty} ${mat.unit})` : ''}`
+
+          const rawDate = String(row?.usage_date || todayStr).trim()
+          const parsedDt = toLocalSqlDatetime(rawDate, false)
+          const datePart = parsedDt ? parsedDt.slice(0, 10) : todayStr
+          const isToday = datePart === todayStr
+
+          const detailJson = JSON.stringify({
+            usage_date: datePart,
+            used_qty: usedQty,
+            used_unit: unitLabel,
+            factor,
+          })
+
+          if (!isToday) {
+            db.prepare(`
+              INSERT INTO stock_movements (
+                id, material_id, material_name, unit, movement_type, qty_change,
+                balance_after, unit_cost, total_cost, reference_type, reference_id,
+                detail_json, created_by, created_by_name, note, created_at
+              ) VALUES (?, ?, ?, ?, 'STOCKTAKE_ADJUST', ?, ?, ?, ?, 'shift_usage', ?, ?, ?, ?, ?, ?)
+            `).run(
+              'mov-' + crypto.randomUUID(),
+              mat.id,
+              mat.name,
+              mat.unit,
+              -baseQty,
+              newStock,
+              unitCost,
+              totalCost,
+              batchId,
+              detailJson,
+              safeUserId,
+              userName,
+              noteText,
+              `${datePart} 22:00:00`
+            )
+          } else {
+            db.prepare(`
+              INSERT INTO stock_movements (
+                id, material_id, material_name, unit, movement_type, qty_change,
+                balance_after, unit_cost, total_cost, reference_type, reference_id,
+                detail_json, created_by, created_by_name, note
+              ) VALUES (?, ?, ?, ?, 'STOCKTAKE_ADJUST', ?, ?, ?, ?, 'shift_usage', ?, ?, ?, ?, ?)
+            `).run(
+              'mov-' + crypto.randomUUID(),
+              mat.id,
+              mat.name,
+              mat.unit,
+              -baseQty,
+              newStock,
+              unitCost,
+              totalCost,
+              batchId,
+              detailJson,
+              safeUserId,
+              userName,
+              noteText
+            )
+          }
+
+          deductedCount++
+        }
+
+        return { success: true, batchId, deductedCount }
+      })
+    },
+
+    getShiftUsageHistory(filters = {}) {
+      const db = getDatabase()
+      const where = ["reference_type = 'shift_usage'"]
+      const params = []
+      if (filters.from) { where.push("created_at >= ?"); params.push(toLocalSqlDatetime(filters.from, false)) }
+      if (filters.to) { where.push("created_at <= ?"); params.push(toLocalSqlDatetime(filters.to, true)) }
+      const sql = `SELECT * FROM stock_movements WHERE ${where.join(' AND ')} ORDER BY created_at DESC LIMIT 300`
+      return db.prepare(sql).all(...params)
+    },
+
+    deleteShiftUsage(movementId) {
+      const db = getDatabase()
+      return runInTransaction(db, () => {
+        const mov = db.prepare("SELECT * FROM stock_movements WHERE id = ?").get(movementId)
+        if (!mov) throw new Error('Không tìm thấy dòng xuất dùng cuối ca này')
+        if (mov.reference_type !== 'shift_usage') throw new Error('Chỉ có thể xóa dòng dùng cuối ca')
+
+        const mat = db.prepare("SELECT current_stock FROM materials WHERE id = ?").get(mov.material_id)
+        if (mat) {
+          // mov.qty_change là số âm -> trừ số âm sẽ cộng trả lại tồn kho
+          const nextStock = roundQty((Number(mat.current_stock) || 0) - Number(mov.qty_change))
+          db.prepare("UPDATE materials SET current_stock = ?, updated_at = datetime('now', 'localtime') WHERE id = ?").run(nextStock, mov.material_id)
+        }
+        db.prepare("DELETE FROM stock_movements WHERE id = ?").run(movementId)
+        return { success: true }
+      })
+    },
+
+    getShiftUsageVouchers(filters = {}) {
+      const db = getDatabase()
+      const where = []
+      const params = []
+      if (filters.from) { where.push("usage_date >= ?"); params.push(String(filters.from).slice(0, 10)) }
+      if (filters.to) { where.push("usage_date <= ?"); params.push(String(filters.to).slice(0, 10)) }
+      const sql = `SELECT * FROM shift_usage_vouchers ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY usage_date DESC, created_at DESC LIMIT 200`
+      const list = db.prepare(sql).all(...params)
+      const getItems = db.prepare("SELECT * FROM shift_usage_voucher_items WHERE voucher_id = ? ORDER BY rowid ASC")
+      return list.map((v) => ({
+        ...v,
+        items: getItems.all(v.id).map((it) => ({
+          ...it,
+          used_qty: roundQty(it.used_qty),
+          use_purchase_unit: Boolean(it.use_purchase_unit),
+          factor: Number(it.factor) || 1,
+          base_qty: roundQty(it.base_qty),
+        })),
+      }))
+    },
+
+    createShiftUsageVoucher(payload) {
+      const db = getDatabase()
+      const items = Array.isArray(payload?.items) ? payload.items : []
+      if (items.length === 0) throw new Error('Vui lòng nhập ít nhất 1 nguyên liệu vào phiếu')
+
+      return runInTransaction(db, () => {
+        const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
+        const todayStr = new Date().toISOString().slice(0, 10)
+        const rawDate = String(payload?.usage_date || todayStr).trim().slice(0, 10)
+        const usageDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayStr
+
+        const countRow = db.prepare("SELECT COALESCE(MAX(CAST(SUBSTR(code, 4) AS INTEGER)), 0) as m FROM shift_usage_vouchers WHERE code LIKE 'XK-%'").get()
+        const nextNum = (Number(countRow?.m) || 0) + 1
+        const code = `XK-${String(nextNum).padStart(4, '0')}`
+        const voucherId = 'xk-' + crypto.randomUUID().substring(0, 8)
+
+        db.prepare(`
+          INSERT INTO shift_usage_vouchers (id, code, usage_date, note, created_by, created_by_name)
+          VALUES (?, ?, ?, ?, ?, ?)
+        `).run(voucherId, code, usageDate, payload?.note ? String(payload.note).trim() : null, safeUserId, userName)
+
+        const findMat = db.prepare("SELECT * FROM materials WHERE id = ?")
+        const updMat = db.prepare("UPDATE materials SET current_stock = ?, updated_at = datetime('now', 'localtime') WHERE id = ?")
+        const insItem = db.prepare(`
+          INSERT INTO shift_usage_voucher_items (
+            id, voucher_id, material_id, material_name, base_unit, used_unit, used_qty, use_purchase_unit, factor, base_qty, note
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `)
+
+        const isToday = usageDate === todayStr
+
+        for (let idx = 0; idx < items.length; idx++) {
+          const row = items[idx]
+          const mat = row?.material_id ? findMat.get(row.material_id) : null
+          if (!mat) throw new Error(`Dòng ${idx + 1}: Vui lòng chọn nguyên vật liệu`)
+
+          const usedQty = Number(row?.used_qty)
+          if (!Number.isFinite(usedQty) || usedQty <= 0) {
+            throw new Error(`Dòng ${idx + 1} (${mat.name}): Số lượng phải lớn hơn 0`)
+          }
+
+          const usePurchase = Boolean(row?.use_purchase_unit)
+          const factor = usePurchase ? (Number(mat.conversion_factor) || 1) : 1
+          const baseQty = roundQty(usedQty * factor)
+          const usedUnit = usePurchase ? (mat.purchase_unit || mat.unit) : mat.unit
+          const newStock = roundQty((Number(mat.current_stock) || 0) - baseQty)
+          const unitCost = Number(mat.unit_cost) || 0
+          const totalCost = Math.round(baseQty * unitCost)
+
+          updMat.run(newStock, mat.id)
+          insItem.run(
+            'xki-' + crypto.randomUUID().substring(0, 8),
+            voucherId,
+            mat.id,
+            mat.name,
+            mat.unit,
+            usedUnit,
+            usedQty,
+            usePurchase ? 1 : 0,
+            factor,
+            baseQty,
+            row?.note ? String(row.note).trim() : null
+          )
+
+          const noteText = row?.note && String(row.note).trim()
+            ? `${code}: ${String(row.note).trim()}`
+            : `${code}: Xuất ${usedQty} ${usedUnit}`
+
+          const detailJson = JSON.stringify({
+            voucher_code: code,
+            usage_date: usageDate,
+            used_qty: usedQty,
+            used_unit: usedUnit,
+            factor,
+          })
+
+          if (!isToday) {
+            db.prepare(`
+              INSERT INTO stock_movements (
+                id, material_id, material_name, unit, movement_type, qty_change,
+                balance_after, unit_cost, total_cost, reference_type, reference_id,
+                detail_json, created_by, created_by_name, note, created_at
+              ) VALUES (?, ?, ?, ?, 'STOCKTAKE_ADJUST', ?, ?, ?, ?, 'shift_usage', ?, ?, ?, ?, ?, ?)
+            `).run(
+              'mov-' + crypto.randomUUID(),
+              mat.id,
+              mat.name,
+              mat.unit,
+              -baseQty,
+              newStock,
+              unitCost,
+              totalCost,
+              voucherId,
+              detailJson,
+              safeUserId,
+              userName,
+              noteText,
+              `${usageDate} 22:00:00`
+            )
+          } else {
+            db.prepare(`
+              INSERT INTO stock_movements (
+                id, material_id, material_name, unit, movement_type, qty_change,
+                balance_after, unit_cost, total_cost, reference_type, reference_id,
+                detail_json, created_by, created_by_name, note
+              ) VALUES (?, ?, ?, ?, 'STOCKTAKE_ADJUST', ?, ?, ?, ?, 'shift_usage', ?, ?, ?, ?, ?)
+            `).run(
+              'mov-' + crypto.randomUUID(),
+              mat.id,
+              mat.name,
+              mat.unit,
+              -baseQty,
+              newStock,
+              unitCost,
+              totalCost,
+              voucherId,
+              detailJson,
+              safeUserId,
+              userName,
+              noteText
+            )
+          }
+        }
+
+        return this.getShiftUsageVouchers().find((v) => v.id === voucherId)
+      })
+    },
+
+    updateShiftUsageVoucher(voucherId, payload) {
+      const db = getDatabase()
+      const items = Array.isArray(payload?.items) ? payload.items : []
+      if (items.length === 0) throw new Error('Phiếu phải có ít nhất 1 nguyên liệu')
+
+      return runInTransaction(db, () => {
+        const existing = db.prepare("SELECT * FROM shift_usage_vouchers WHERE id = ?").get(voucherId)
+        if (!existing) throw new Error('Không tìm thấy phiếu xuất kho này')
+
+        // 1. Hoàn tác toàn bộ lượng trừ cũ của phiếu này
+        const oldMovs = db.prepare("SELECT * FROM stock_movements WHERE reference_type = 'shift_usage' AND reference_id = ?").all(voucherId)
+        const getMat = db.prepare("SELECT * FROM materials WHERE id = ?")
+        const updMat = db.prepare("UPDATE materials SET current_stock = ?, updated_at = datetime('now', 'localtime') WHERE id = ?")
+
+        for (const om of oldMovs) {
+          const mat = getMat.get(om.material_id)
+          if (mat) {
+            const restored = roundQty((Number(mat.current_stock) || 0) - Number(om.qty_change))
+            updMat.run(restored, mat.id)
+          }
+        }
+        db.prepare("DELETE FROM stock_movements WHERE reference_type = 'shift_usage' AND reference_id = ?").run(voucherId)
+        db.prepare("DELETE FROM shift_usage_voucher_items WHERE voucher_id = ?").run(voucherId)
+
+        // 2. Cập nhật thông tin phiếu & áp dụng các dòng mới
+        const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
+        const todayStr = new Date().toISOString().slice(0, 10)
+        const rawDate = String(payload?.usage_date || existing.usage_date).trim().slice(0, 10)
+        const usageDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : existing.usage_date
+
+        db.prepare(`
+          UPDATE shift_usage_vouchers
+          SET usage_date = ?, note = ?, updated_at = datetime('now', 'localtime')
+          WHERE id = ?
+        `).run(usageDate, payload?.note ? String(payload.note).trim() : null, voucherId)
+
+        const insItem = db.prepare(`
+          INSERT INTO shift_usage_voucher_items (
+            id, voucher_id, material_id, material_name, base_unit, used_unit, used_qty, use_purchase_unit, factor, base_qty, note
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `)
+        const isToday = usageDate === todayStr
+
+        for (let idx = 0; idx < items.length; idx++) {
+          const row = items[idx]
+          const mat = row?.material_id ? getMat.get(row.material_id) : null
+          if (!mat) throw new Error(`Dòng ${idx + 1}: Vui lòng chọn nguyên vật liệu`)
+
+          const usedQty = Number(row?.used_qty)
+          if (!Number.isFinite(usedQty) || usedQty <= 0) {
+            throw new Error(`Dòng ${idx + 1} (${mat.name}): Số lượng phải lớn hơn 0`)
+          }
+
+          const usePurchase = Boolean(row?.use_purchase_unit)
+          const factor = usePurchase ? (Number(mat.conversion_factor) || 1) : 1
+          const baseQty = roundQty(usedQty * factor)
+          const usedUnit = usePurchase ? (mat.purchase_unit || mat.unit) : mat.unit
+          const newStock = roundQty((Number(mat.current_stock) || 0) - baseQty)
+          const unitCost = Number(mat.unit_cost) || 0
+          const totalCost = Math.round(baseQty * unitCost)
+
+          updMat.run(newStock, mat.id)
+          insItem.run(
+            'xki-' + crypto.randomUUID().substring(0, 8),
+            voucherId,
+            mat.id,
+            mat.name,
+            mat.unit,
+            usedUnit,
+            usedQty,
+            usePurchase ? 1 : 0,
+            factor,
+            baseQty,
+            row?.note ? String(row.note).trim() : null
+          )
+
+          const noteText = row?.note && String(row.note).trim()
+            ? `${existing.code}: ${String(row.note).trim()}`
+            : `${existing.code}: Xuất ${usedQty} ${usedUnit}`
+
+          const detailJson = JSON.stringify({
+            voucher_code: existing.code,
+            usage_date: usageDate,
+            used_qty: usedQty,
+            used_unit: usedUnit,
+            factor,
+          })
+
+          if (!isToday) {
+            db.prepare(`
+              INSERT INTO stock_movements (
+                id, material_id, material_name, unit, movement_type, qty_change,
+                balance_after, unit_cost, total_cost, reference_type, reference_id,
+                detail_json, created_by, created_by_name, note, created_at
+              ) VALUES (?, ?, ?, ?, 'STOCKTAKE_ADJUST', ?, ?, ?, ?, 'shift_usage', ?, ?, ?, ?, ?, ?)
+            `).run(
+              'mov-' + crypto.randomUUID(),
+              mat.id,
+              mat.name,
+              mat.unit,
+              -baseQty,
+              newStock,
+              unitCost,
+              totalCost,
+              voucherId,
+              detailJson,
+              safeUserId,
+              userName,
+              noteText,
+              `${usageDate} 22:00:00`
+            )
+          } else {
+            db.prepare(`
+              INSERT INTO stock_movements (
+                id, material_id, material_name, unit, movement_type, qty_change,
+                balance_after, unit_cost, total_cost, reference_type, reference_id,
+                detail_json, created_by, created_by_name, note
+              ) VALUES (?, ?, ?, ?, 'STOCKTAKE_ADJUST', ?, ?, ?, ?, 'shift_usage', ?, ?, ?, ?, ?)
+            `).run(
+              'mov-' + crypto.randomUUID(),
+              mat.id,
+              mat.name,
+              mat.unit,
+              -baseQty,
+              newStock,
+              unitCost,
+              totalCost,
+              voucherId,
+              detailJson,
+              safeUserId,
+              userName,
+              noteText
+            )
+          }
+        }
+
+        return this.getShiftUsageVouchers().find((v) => v.id === voucherId)
+      })
+    },
+
+    deleteShiftUsageVoucher(voucherId) {
+      const db = getDatabase()
+      return runInTransaction(db, () => {
+        const existing = db.prepare("SELECT * FROM shift_usage_vouchers WHERE id = ?").get(voucherId)
+        if (!existing) throw new Error('Không tìm thấy phiếu xuất kho này')
+
+        const oldMovs = db.prepare("SELECT * FROM stock_movements WHERE reference_type = 'shift_usage' AND reference_id = ?").all(voucherId)
+        const getMat = db.prepare("SELECT id, current_stock FROM materials WHERE id = ?")
+        const updMat = db.prepare("UPDATE materials SET current_stock = ?, updated_at = datetime('now', 'localtime') WHERE id = ?")
+
+        for (const om of oldMovs) {
+          const mat = getMat.get(om.material_id)
+          if (mat) {
+            const restored = roundQty((Number(mat.current_stock) || 0) - Number(om.qty_change))
+            updMat.run(restored, mat.id)
+          }
+        }
+        db.prepare("DELETE FROM stock_movements WHERE reference_type = 'shift_usage' AND reference_id = ?").run(voucherId)
+        db.prepare("DELETE FROM shift_usage_vouchers WHERE id = ?").run(voucherId)
+        return { success: true }
       })
     },
 

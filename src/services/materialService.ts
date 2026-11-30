@@ -157,11 +157,144 @@ export const materialService = {
     material_id: string
     input_qty: number
     use_purchase_unit?: boolean
+    conversion_factor?: number
+    purchase_unit?: string
+    import_date?: string
     total_cost?: number
     note?: string
     user_id?: string
   }): Promise<Material> {
     return callDb<Material>('importMaterialStock', payload)
+  },
+
+  async importStockBatch(payload: {
+    user_id?: string
+    items: {
+      import_date?: string
+      material_id?: string
+      material_name?: string
+      unit?: string
+      purchase_unit?: string
+      conversion_factor?: number
+      use_purchase_unit?: boolean
+      input_qty: number
+      unit_price: number
+      total_cost?: number
+      note?: string
+    }[]
+  }): Promise<{
+    success: boolean
+    batchId: string
+    importedCount: number
+    createdMaterialsCount: number
+    totalAmount: number
+  }> {
+    return callDb('importStockBatch', payload)
+  },
+
+  async deleteStockImport(movementId: string): Promise<{ success: boolean }> {
+    return callDb('deleteStockImport', movementId)
+  },
+
+  async recordShiftUsageBatch(payload: {
+    user_id?: string
+    items: {
+      usage_date?: string
+      material_id: string
+      used_qty: number
+      use_purchase_unit?: boolean
+      note?: string
+    }[]
+  }): Promise<{ success: boolean; batchId: string; deductedCount: number }> {
+    return callDb('recordShiftUsageBatch', payload)
+  },
+
+  async getShiftUsageHistory(filters?: { from?: string; to?: string }): Promise<StockMovement[]> {
+    return callDb<StockMovement[]>('getShiftUsageHistory', filters || {})
+  },
+
+  async deleteShiftUsage(movementId: string): Promise<{ success: boolean }> {
+    return callDb('deleteShiftUsage', movementId)
+  },
+
+  async getShiftUsageVouchers(filters?: { from?: string; to?: string }): Promise<import('@/types').ShiftUsageVoucher[]> {
+    return callDb('getShiftUsageVouchers', filters || {})
+  },
+
+  async createShiftUsageVoucher(payload: {
+    user_id?: string
+    usage_date?: string
+    note?: string
+    items: { material_id: string; used_qty: number; use_purchase_unit?: boolean; note?: string }[]
+  }): Promise<import('@/types').ShiftUsageVoucher> {
+    return callDb('createShiftUsageVoucher', payload)
+  },
+
+  async updateShiftUsageVoucher(
+    voucherId: string,
+    payload: {
+      user_id?: string
+      usage_date?: string
+      note?: string
+      items: { material_id: string; used_qty: number; use_purchase_unit?: boolean; note?: string }[]
+    }
+  ): Promise<import('@/types').ShiftUsageVoucher> {
+    return callDb('updateShiftUsageVoucher', voucherId, payload)
+  },
+
+  async deleteShiftUsageVoucher(voucherId: string): Promise<{ success: boolean }> {
+    return callDb('deleteShiftUsageVoucher', voucherId)
+  },
+
+  async getImportVouchers(filters?: { from?: string; to?: string }): Promise<import('@/types').ImportVoucher[]> {
+    return callDb('getImportVouchers', filters || {})
+  },
+
+  async createImportVoucher(payload: {
+    user_id?: string
+    import_date?: string
+    note?: string
+    items: {
+      material_id?: string
+      material_name?: string
+      unit?: string
+      purchase_unit?: string
+      conversion_factor?: number
+      use_purchase_unit?: boolean
+      input_qty: number
+      unit_price: number
+      total_cost?: number
+      note?: string
+    }[]
+  }): Promise<import('@/types').ImportVoucher> {
+    return callDb('createImportVoucher', payload)
+  },
+
+  async updateImportVoucher(
+    voucherId: string,
+    payload: {
+      user_id?: string
+      import_date?: string
+      note?: string
+      items: {
+        material_id?: string
+        material_name?: string
+        unit?: string
+        purchase_unit?: string
+        conversion_factor?: number
+        use_purchase_unit?: boolean
+        input_qty: number
+        unit_price: number
+        total_cost?: number
+        note?: string
+      }[]
+    }
+  ): Promise<import('@/types').ImportVoucher> {
+    return callDb('updateImportVoucher', voucherId, payload)
+  },
+
+  async deleteImportVoucher(voucherId: string): Promise<{ success: boolean }> {
+    return callDb('deleteImportVoucher', voucherId)
   },
 
   async createPrepBatch(payload: {

@@ -771,8 +771,8 @@ body.report-sheet-fullscreen-body .daily-report-modal-content {
   border-bottom: 1px solid var(--color-border-light);
 }
 
-.data-table tr:hover td {
-  background: #f8fafc;
+.data-table tbody tr:hover td {
+  background: var(--color-surface-hover);
 }
 
 /* ── Misc ──────────────────────────────────────────────────── */

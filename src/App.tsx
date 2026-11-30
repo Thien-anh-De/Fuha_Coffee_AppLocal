@@ -11,6 +11,7 @@ import InvoicesPage from '@/pages/invoices/InvoicesPage'
 import ReportsPage from '@/pages/reports/ReportsPage'
 import OverviewPage from '@/pages/overview/OverviewPage'
 import MaterialsPage from '@/pages/materials/MaterialsPage'
+import InventoryPage from '@/pages/inventory/InventoryPage'
 import UsersPage from '@/pages/users/UsersPage'
 import PrinterPage from '@/pages/printer/PrinterPage'
 import SettingsPage from '@/pages/settings/SettingsPage'
@@ -108,6 +109,14 @@ function AppRoutes() {
         element={
           <ProtectedRoute roles={['OWNER', 'MANAGER']}>
             <MaterialsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/inventory"
+        element={
+          <ProtectedRoute roles={['OWNER', 'MANAGER', 'CASHIER']}>
+            <InventoryPage />
           </ProtectedRoute>
         }
       />
