@@ -96,6 +96,11 @@ export function toLocalSqlDatetime(val, isEnd = false) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
 }
 
+function getLocalYmd(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
 /**
  * Khởi tạo các bảng mới phục vụ module Nguyên vật liệu, Công thức đa tầng & Hao hụt.
  * Chỉ dùng CREATE TABLE IF NOT EXISTS — không chạm tới schema/dữ liệu cũ.
@@ -1239,7 +1244,9 @@ export function createMaterialDbMethods(getDatabase) {
         db.prepare("SELECT 1 FROM order_material_usages WHERE material_id = ? LIMIT 1").get(id) ||
         db.prepare("SELECT 1 FROM wastage_logs WHERE material_id = ? LIMIT 1").get(id) ||
         db.prepare("SELECT 1 FROM prep_batches WHERE material_id = ? LIMIT 1").get(id) ||
-        db.prepare("SELECT 1 FROM stocktake_items WHERE material_id = ? LIMIT 1").get(id)
+        db.prepare("SELECT 1 FROM stocktake_items WHERE material_id = ? LIMIT 1").get(id) ||
+        db.prepare("SELECT 1 FROM import_voucher_items WHERE material_id = ? LIMIT 1").get(id) ||
+        db.prepare("SELECT 1 FROM shift_usage_voucher_items WHERE material_id = ? LIMIT 1").get(id)
       if (hasHistory) {
         throw new Error('Nguyên vật liệu này đã phát sinh lịch sử kho/hao hụt. Vui lòng chuyển sang trạng thái "Ngưng dùng" để bảo toàn số liệu.')
       }
@@ -1683,7 +1690,7 @@ export function createMaterialDbMethods(getDatabase) {
       return runInTransaction(db, () => {
         const { id: safeUserId, name: profileName } = resolveValidProfileId(db, payload?.user_id)
         const userName = payload?.staff_name ? String(payload.staff_name).trim() : profileName
-        const todayStr = new Date().toISOString().slice(0, 10)
+        const todayStr = getLocalYmd()
         const batchId = 'imp-' + crypto.randomUUID().substring(0, 8)
         let importedCount = 0
         let createdMaterialsCount = 0
@@ -1869,7 +1876,7 @@ export function createMaterialDbMethods(getDatabase) {
       return runInTransaction(db, () => {
         const { id: safeUserId, name: profileName } = resolveValidProfileId(db, payload?.user_id)
         const userName = payload?.staff_name ? String(payload.staff_name).trim() : profileName
-        const todayStr = new Date().toISOString().slice(0, 10)
+        const todayStr = getLocalYmd()
         const rawDate = String(payload?.import_date || todayStr).trim().slice(0, 10)
         const importDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayStr
         const isToday = importDate === todayStr
@@ -2055,7 +2062,7 @@ export function createMaterialDbMethods(getDatabase) {
         // 2. Áp dụng dòng mới
         const { id: safeUserId, name: profileName } = resolveValidProfileId(db, payload?.user_id)
         const userName = payload?.staff_name ? String(payload.staff_name).trim() : profileName
-        const todayStr = new Date().toISOString().slice(0, 10)
+        const todayStr = getLocalYmd()
         const rawDate = String(payload?.import_date || existing.import_date).trim().slice(0, 10)
         const importDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : existing.import_date
         const isToday = importDate === todayStr
@@ -2256,7 +2263,7 @@ export function createMaterialDbMethods(getDatabase) {
       return runInTransaction(db, () => {
         const { id: safeUserId, name: profileName } = resolveValidProfileId(db, payload?.user_id)
         const userName = payload?.staff_name ? String(payload.staff_name).trim() : profileName
-        const todayStr = new Date().toISOString().slice(0, 10)
+        const todayStr = getLocalYmd()
         const batchId = 'use-' + crypto.randomUUID().substring(0, 8)
         let deductedCount = 0
 
@@ -2413,7 +2420,7 @@ export function createMaterialDbMethods(getDatabase) {
       return runInTransaction(db, () => {
         const { id: safeUserId, name: profileName } = resolveValidProfileId(db, payload?.user_id)
         const userName = payload?.staff_name ? String(payload.staff_name).trim() : profileName
-        const todayStr = new Date().toISOString().slice(0, 10)
+        const todayStr = getLocalYmd()
         const rawDate = String(payload?.usage_date || todayStr).trim().slice(0, 10)
         const usageDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayStr
 
@@ -2561,7 +2568,7 @@ export function createMaterialDbMethods(getDatabase) {
         // 2. Cập nhật thông tin phiếu & áp dụng các dòng mới
         const { id: safeUserId, name: profileName } = resolveValidProfileId(db, payload?.user_id)
         const userName = payload?.staff_name ? String(payload.staff_name).trim() : (existing.created_by_name || profileName)
-        const todayStr = new Date().toISOString().slice(0, 10)
+        const todayStr = getLocalYmd()
         const rawDate = String(payload?.usage_date || existing.usage_date).trim().slice(0, 10)
         const usageDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : existing.usage_date
 

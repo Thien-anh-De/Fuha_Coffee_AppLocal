@@ -421,10 +421,21 @@ export function generateBarReceiptHtml(
 
   const itemsHtml = order.items
     .map((item, idx) => {
-      const strippedNote = item.note ? stripToppingPrices(item.note) : ''
+      const rawNote = item.note || ''
+      const hasSizeL = /\bsize\s*l\b/i.test(rawNote)
+      const sizeTag = hasSizeL ? '(L)' : '(M)'
+      const alreadyHasSizeTag = /\(\s*[ML]\s*\)\s*$/i.test(item.product_name.trim())
+      const displayProductName = alreadyHasSizeTag ? item.product_name : `${item.product_name} ${sizeTag}`
+
+      const noteWithoutSize = rawNote
+        .replace(/\+?\s*size\s*l\s*(\([^)]*\))?/gi, '')
+        .replace(/^\s*[•|,]\s*|\s*[•|,]\s*$/g, '')
+        .replace(/\s*[•|]\s*[•|]\s*/g, ' • ')
+        .trim()
+      const strippedNote = noteWithoutSize ? stripToppingPrices(noteWithoutSize) : ''
       const hasNote = Boolean(strippedNote)
       const hasMultiQty = item.quantity > 1
-      const isEmphasized = hasNote || hasMultiQty
+      const isEmphasized = hasNote || hasMultiQty || hasSizeL
       const nameWeight = isEmphasized ? '900' : '400'
       const isLast = idx === order.items.length - 1
 
@@ -436,7 +447,7 @@ export function generateBarReceiptHtml(
       <div style="padding: 5px 0; ${isLast ? '' : 'border-bottom: 1px dashed #999;'}">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;">
           <div style="font-size: ${itemSize}; font-weight: ${nameWeight}; color: #000; line-height: 1.25; word-break: break-word; overflow-wrap: break-word; flex: 1;">
-            ${escapeHtml(item.product_name)}
+            ${escapeHtml(displayProductName)}
           </div>
           <div style="white-space: nowrap; flex-shrink: 0;">
             ${qtyBadge}

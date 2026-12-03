@@ -56,6 +56,7 @@ export function MaterialsSummaryTab({
   const [wasteQty, setWasteQty] = useState('')
   const [wasteReasonId, setWasteReasonId] = useState('')
   const [wasteNote, setWasteNote] = useState('')
+  const [savingWaste, setSavingWaste] = useState(false)
 
   // Modal chi tiết các món sử dụng 1 nguyên liệu cụ thể
   const [selectedMatDetail, setSelectedMatDetail] = useState<{
@@ -234,11 +235,13 @@ export function MaterialsSummaryTab({
   }
 
   const handleSaveWaste = async () => {
+    if (savingWaste) return
     const qty = Number(wasteQty)
     if (!Number.isFinite(qty) || qty <= 0) {
       onError('Vui lòng nhập số lượng hao hụt lớn hơn 0')
       return
     }
+    setSavingWaste(true)
     try {
       if (wasteMode === 'RECIPE') {
         const prod = recipeProducts.find((p) => p.product_id === wasteProdId)
@@ -289,6 +292,8 @@ export function MaterialsSummaryTab({
       loadSummary()
     } catch (err: unknown) {
       onError(err instanceof Error ? err.message : 'Không thể lưu hao hụt')
+    } finally {
+      setSavingWaste(false)
     }
   }
 
@@ -808,7 +813,9 @@ export function MaterialsSummaryTab({
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
             <button type="button" className="btn btn-secondary" onClick={() => setShowWasteModal(false)}>Hủy</button>
-            <button type="button" className="btn btn-primary" onClick={handleSaveWaste}>Lưu ghi nhận</button>
+            <button type="button" className="btn btn-primary" disabled={savingWaste} onClick={handleSaveWaste}>
+              {savingWaste ? 'Đang lưu...' : 'Lưu ghi nhận'}
+            </button>
           </div>
         </div>
       </Modal>

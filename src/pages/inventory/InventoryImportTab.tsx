@@ -772,21 +772,35 @@ export function InventoryImportTab({
                           />
                         </td>
                         <td>
-                          <select
-                            className="select"
-                            value={row.use_purchase_unit ? row.purchase_unit : row.unit}
-                            onChange={(e) => {
-                              const val = e.target.value
-                              if (row.is_new) {
+                          {row.is_new ? (
+                            <select
+                              className="select"
+                              value={row.unit}
+                              onChange={(e) => {
+                                const val = e.target.value
                                 updateRow(row.id, { purchase_unit: val, unit: val, conversion_factor: '1', use_purchase_unit: false })
-                              } else {
-                                updateRow(row.id, { purchase_unit: val, use_purchase_unit: val !== row.unit || Number(row.conversion_factor) > 1 })
-                              }
-                            }}
-                            style={{ padding: '0.3rem 0.45rem', fontSize: '0.82rem', height: '34px', width: '100%' }}
-                          >
-                            {unitNames.map((u) => <option key={u} value={u}>{u}</option>)}
-                          </select>
+                              }}
+                              style={{ padding: '0.3rem 0.45rem', fontSize: '0.82rem', height: '34px', width: '100%' }}
+                            >
+                              {unitNames.map((u) => <option key={u} value={u}>{u}</option>)}
+                            </select>
+                          ) : row.purchase_unit && row.purchase_unit !== row.unit ? (
+                            <select
+                              className="select"
+                              value={row.use_purchase_unit ? 'PURCHASE' : 'BASE'}
+                              onChange={(e) => {
+                                updateRow(row.id, { use_purchase_unit: e.target.value === 'PURCHASE' })
+                              }}
+                              style={{ padding: '0.3rem 0.45rem', fontSize: '0.82rem', height: '34px', width: '100%' }}
+                            >
+                              <option value="PURCHASE">{row.purchase_unit}</option>
+                              <option value="BASE">{row.unit}</option>
+                            </select>
+                          ) : (
+                            <div style={{ padding: '0.3rem 0.45rem', fontSize: '0.84rem', fontWeight: 600 }}>
+                              {row.unit}
+                            </div>
+                          )}
                           {qtyNum > 0 && row.use_purchase_unit && conv !== 1 && (
                             <div style={{ fontSize: '0.68rem', color: 'var(--color-coffee-700)', marginTop: '2px', whiteSpace: 'nowrap' }}>
                               (+{formatQty(baseConverted)} {row.unit})

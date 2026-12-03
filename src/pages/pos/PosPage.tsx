@@ -32,6 +32,8 @@ import { printReceipt, printAutoOnPay, type PrintableOrder } from '@/utils/print
 
 type SelectedToppingItem = ToppingOption & { qty: number }
 
+const TEMP_OPTIONS = ['Uống đá', 'Uống nóng'] as const
+
 const ICE_OPTIONS = [
   '100% Đá (chuẩn)',
   '70% Đá',
@@ -115,6 +117,7 @@ export default function PosPage() {
   const [editingOrderItem, setEditingOrderItem] = useState<OrderItem | null>(null)
   const [editUnitPrice, setEditUnitPrice] = useState<number>(0)
   const [editBasePrice, setEditBasePrice] = useState<number>(0)
+  const [selectedTemp, setSelectedTemp] = useState<string>('')
   const [selectedIce, setSelectedIce] = useState<string>('100% Đá (chuẩn)')
   const [selectedSugar, setSelectedSugar] = useState<string>('100% Đường (chuẩn)')
   const [selectedMilk, setSelectedMilk] = useState<string>('100% Sữa đặc (chuẩn)')
@@ -123,6 +126,7 @@ export default function PosPage() {
   const [selectedExtras, setSelectedExtras] = useState<string[]>([])
   const [customNoteText, setCustomNoteText] = useState<string>('')
   const [editQuantity, setEditQuantity] = useState<number>(1)
+  const [savingEdit, setSavingEdit] = useState<boolean>(false)
   const [showDailyReportModal, setShowDailyReportModal] = useState<boolean>(false)
 
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -299,6 +303,7 @@ export default function PosPage() {
   // Build clean note text
   const buildNote = (
     size: 'M' | 'L',
+    temp: string,
     ice: string,
     sugar: string,
     milk: string,
@@ -321,7 +326,10 @@ export default function PosPage() {
     }
 
     if (isDrink) {
-      if (ice && !ice.startsWith('100% Đá')) {
+      if (temp) {
+        parts.push(temp)
+      }
+      if (temp !== 'Uống nóng' && ice && !ice.startsWith('100% Đá')) {
         parts.push(ice)
       }
       if (showSugar && sugar && !sugar.startsWith('100% ')) {
@@ -356,6 +364,7 @@ export default function PosPage() {
     const { isMilkTea } = getProductSweetenerConfig(item.product_id)
     const note = item.note || ''
     const hasSizeL = /\bsize\s*l\b/i.test(note)
+    const foundTemp = TEMP_OPTIONS.find((o) => note.includes(o)) || ''
     const foundIce = ICE_OPTIONS.find((o) => note.includes(o)) || '100% Đá (chuẩn)'
     const sweetOpts = isMilkTea ? MILK_TEA_SWEET_OPTIONS : SUGAR_OPTIONS
     const foundSugar = sweetOpts.find((o) => note.includes(o)) || (isMilkTea ? '100% Ngọt (chuẩn)' : '100% Đường (chuẩn)')
@@ -366,6 +375,7 @@ export default function PosPage() {
       .map((t) => ({ ...t, qty: item.quantity }))
 
     setSelectedSize(hasSizeL ? 'L' : 'M')
+    setSelectedTemp(foundTemp)
     setSelectedIce(foundIce)
     setSelectedSugar(foundSugar)
     setSelectedMilk(foundMilk)
@@ -374,6 +384,7 @@ export default function PosPage() {
 
     let cleaned = note
     cleaned = cleaned.replace(/\+?\s*size\s*l\s*(\(\+[^)]+\))?/gi, '')
+    TEMP_OPTIONS.forEach((o) => { cleaned = cleaned.replace(o, '') })
     ICE_OPTIONS.forEach((o) => { cleaned = cleaned.replace(o, '') })
     SUGAR_OPTIONS.forEach((o) => { cleaned = cleaned.replace(o, '') })
     MILK_TEA_SWEET_OPTIONS.forEach((o) => { cleaned = cleaned.replace(o, '') })
@@ -442,19 +453,21 @@ export default function PosPage() {
 
   // Save changes from modal back to order item on the bill (tự động tách dòng nếu số lượng topping < số lượng cốc)
   const handleSaveItemEdit = async () => {
-    if (!editingOrderItem || !currentOrder) return
+    if (!editingOrderItem || !currentOrder || savingEdit) return
 
     const prod = products.find((p) => p.id === editingOrderItem.product_id)
     const isDrink = isDrinkCategory(prod?.category_id)
     const { showSugar, showMilk } = getProductSweetenerConfig(editingOrderItem.product_id)
     const sizeExtra = isDrink && selectedSize === 'L' ? sizeLSurcharge : 0
 
+    setSavingEdit(true)
     try {
       const hasSplitToppings = editQuantity > 1 && selectedToppings.some((t) => t.qty < editQuantity)
 
       if (!hasSplitToppings) {
         const note = buildNote(
           selectedSize,
+          selectedTemp,
           selectedIce,
           selectedSugar,
           selectedMilk,
@@ -498,6 +511,7 @@ export default function PosPage() {
         const firstPrice = effectiveBaseWithSize + first.toppings.reduce((s, t) => s + t.price, 0)
         const firstNote = buildNote(
           selectedSize,
+          selectedTemp,
           selectedIce,
           selectedSugar,
           selectedMilk,
@@ -523,6 +537,7 @@ export default function PosPage() {
           const gPrice = effectiveBaseWithSize + g.toppings.reduce((s, t) => s + t.price, 0)
           const gNote = buildNote(
             selectedSize,
+            selectedTemp,
             selectedIce,
             selectedSugar,
             selectedMilk,
@@ -551,12 +566,15 @@ export default function PosPage() {
       if (updated) {
         setCurrentOrder(updated)
         setOrderItems(updated.items ?? [])
+        setDiscount(updated.discount ?? 0)
       }
 
       setEditingOrderItem(null)
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Không thể lưu món'
       toastError(msg)
+    } finally {
+      setSavingEdit(false)
     }
   }
 
@@ -616,6 +634,7 @@ export default function PosPage() {
       if (updated) {
         setCurrentOrder(updated)
         setOrderItems(updated.items ?? [])
+        setDiscount(updated.discount ?? 0)
       }
     } catch (err: unknown) {
       toastError(err instanceof Error ? `Không thể cập nhật: ${err.message}` : 'Không thể cập nhật')
@@ -631,6 +650,7 @@ export default function PosPage() {
       if (updated) {
         setCurrentOrder(updated)
         setOrderItems(updated.items ?? [])
+        setDiscount(updated.discount ?? 0)
       }
     } catch (err: unknown) {
       toastError(err instanceof Error ? `Không thể xóa món: ${err.message}` : 'Không thể xóa món')
@@ -2267,7 +2287,42 @@ export default function PosPage() {
               const { showSugar, showMilk, isMilkTea } = getProductSweetenerConfig(editingOrderItem.product_id)
               return (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', paddingTop: '0.15rem' }}>
-                  {/* Mức đá */}
+                  {/* Nóng / Đá */}
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
+                    <span style={{ fontSize: '0.9rem', fontWeight: 700, minWidth: '72px', whiteSpace: 'nowrap', color: 'var(--color-text-secondary)', marginTop: '6px' }}>
+                      Nóng / Đá:
+                    </span>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem', flex: 1 }}>
+                      {TEMP_OPTIONS.map((temp) => {
+                        const isSelected = selectedTemp === temp
+                        return (
+                          <button
+                            key={temp}
+                            type="button"
+                            onClick={() => setSelectedTemp(isSelected ? '' : temp)}
+                            style={{
+                              padding: '0.4rem 0.85rem',
+                              borderRadius: 'var(--radius-md)',
+                              border: isSelected ? '1.5px solid var(--color-coffee-600)' : '1px solid var(--color-border)',
+                              background: isSelected ? 'var(--color-coffee-600)' : '#ffffff',
+                              color: isSelected ? '#ffffff' : 'var(--color-text-primary)',
+                              fontSize: '0.85rem',
+                              fontWeight: isSelected ? 700 : 500,
+                              height: '36px',
+                              cursor: 'pointer',
+                              boxShadow: isSelected ? '0 2px 6px rgba(107, 79, 79, 0.25)' : 'none',
+                              transition: 'all 0.15s ease',
+                            }}
+                          >
+                            {temp}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Mức đá (ẩn nếu chọn Uống nóng) */}
+                  {selectedTemp !== 'Uống nóng' && (
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
                     <span style={{ fontSize: '0.9rem', fontWeight: 700, minWidth: '72px', whiteSpace: 'nowrap', color: 'var(--color-text-secondary)', marginTop: '6px' }}>
                       Mức đá:
@@ -2300,6 +2355,7 @@ export default function PosPage() {
                       })}
                     </div>
                   </div>
+                  )}
 
                   {/* Mức đường / Giảm ngọt (hiển thị cho Trà sữa hoặc món có đường/siro trong công thức) */}
                   {showSugar && (
@@ -2499,9 +2555,10 @@ export default function PosPage() {
                   type="button"
                   className="btn btn-primary"
                   style={{ padding: '0.45rem 1.5rem', fontSize: '0.9rem', fontWeight: 700, height: '38px' }}
+                  disabled={savingEdit}
                   onClick={handleSaveItemEdit}
                 >
-                  Lưu thay đổi
+                  {savingEdit ? 'Đang lưu...' : 'Lưu thay đổi'}
                 </button>
               </div>
             </div>
