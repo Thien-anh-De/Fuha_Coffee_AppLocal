@@ -358,7 +358,7 @@ export function InventoryImportTab({
   }, [preselectedMaterialId, materials, onClearPreselect])
 
   const unitNames = useMemo(() => {
-    const base = ['g', 'ml', 'kg', 'lít', 'gói', 'hộp', 'lon', 'chai', 'túi', 'cái']
+    const base = ['g', 'gram', 'ml', 'kg', 'lít', 'thùng', 'gói', 'hộp', 'lon', 'chai', 'túi', 'tép', 'cái', 'viên', 'cuộn', 'cây', 'bịch']
     const fromDb = units.map((u) => u.name)
     return Array.from(new Set([...base, ...fromDb]))
   }, [units])

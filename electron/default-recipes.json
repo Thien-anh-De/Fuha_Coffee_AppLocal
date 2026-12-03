@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exported_at": "2026-11-26T04:22:26.206Z",
+  "exported_at": "2026-12-01T06:34:42.460Z",
   "units": [
     {
       "name": "ml",
@@ -47,11 +47,31 @@
       "sort_order": 99
     },
     {
+      "name": "bịch",
+      "sort_order": 99
+    },
+    {
+      "name": "chai",
+      "sort_order": 99
+    },
+    {
+      "name": "cuộn",
+      "sort_order": 99
+    },
+    {
+      "name": "cây",
+      "sort_order": 99
+    },
+    {
       "name": "gram",
       "sort_order": 99
     },
     {
       "name": "gramm",
+      "sort_order": 99
+    },
+    {
+      "name": "gói",
       "sort_order": 99
     },
     {
@@ -68,6 +88,14 @@
     },
     {
       "name": "quả",
+      "sort_order": 99
+    },
+    {
+      "name": "thùng",
+      "sort_order": 99
+    },
+    {
+      "name": "tép",
       "sort_order": 99
     }
   ],
@@ -109,56 +137,56 @@
       "name": "Bột kem trứng",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 1000,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 154,
+      "unit_cost": 165,
       "active": 1,
-      "note": null
+      "note": "bột trứng cô gái vàng (165.000đ/túi 1000g)"
     },
     {
       "code": null,
       "name": "Bột sữa",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 1000,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 77.6,
+      "unit_cost": 78,
       "active": 1,
-      "note": null
+      "note": "bột kem sữa B-one (78.000đ/túi 1000g)"
     },
     {
       "code": null,
       "name": "CFDL",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 500,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
       "unit_cost": 170,
       "active": 1,
-      "note": null
+      "note": "cafe Daklak (85.000đ/túi 500g)"
     },
     {
       "code": null,
       "name": "CFLV",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 500,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
       "unit_cost": 208,
       "active": 1,
-      "note": null
+      "note": "cafe lets Việt trắng (104.000đ/túi 500g)"
     },
     {
       "code": null,
@@ -178,15 +206,15 @@
       "code": null,
       "name": "Cosy hoa cúc",
       "item_type": "RAW",
-      "unit": "túi",
-      "purchase_unit": "túi",
-      "conversion_factor": 1,
+      "unit": "gói",
+      "purchase_unit": "hộp",
+      "conversion_factor": 20,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 1700,
+      "unit_cost": 1750,
       "active": 1,
-      "note": null
+      "note": "trà hoa cúc Cozy gói (35.000đ/hộp 20 tép)"
     },
     {
       "code": null,
@@ -207,210 +235,238 @@
       "name": "Mật ong",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "chai",
+      "conversion_factor": 800,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 67,
+      "unit_cost": 46.25,
       "active": 1,
-      "note": null
+      "note": "mật ong (37.000đ/chai 800ml)"
     },
     {
       "code": null,
       "name": "Mứt dâu",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 800,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 156,
+      "unit_cost": 156.25,
       "active": 1,
-      "note": null
+      "note": "Mứt dâu Lermao (125.000đ/túi 800ml)"
     },
     {
       "code": null,
       "name": "Mứt việt quất",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "chai",
+      "conversion_factor": 1000,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
       "unit_cost": 130,
       "active": 1,
-      "note": null
+      "note": "Mứt việt quất berino (130.000đ/chai 1000ml)"
     },
     {
       "code": null,
       "name": "Mứt vải",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "chai",
+      "conversion_factor": 1000,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 122,
+      "unit_cost": 124,
       "active": 1,
-      "note": null
+      "note": "Mứt vải Berino (124.000đ/chai 1000ml)"
     },
     {
       "code": null,
       "name": "Mứt xoài",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 800,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 149,
+      "unit_cost": 150,
       "active": 1,
-      "note": null
+      "note": "Mứt xoài Lermao (120.000đ/túi 800ml)"
     },
     {
       "code": null,
       "name": "Mứt ổi",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 800,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 172,
+      "unit_cost": 172.8,
       "active": 1,
-      "note": null
+      "note": "Mứt ổi Lermao (138.240đ/túi 800ml)"
     },
     {
       "code": null,
       "name": "Siro bạc hà",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "chai",
+      "conversion_factor": 1900,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 82.5,
+      "unit_cost": 89.4737,
       "active": 1,
-      "note": null
+      "note": "Siro bạc hà Boduo (170.000đ/chai 2,5kg ≈ 1900ml)"
     },
     {
       "code": null,
       "name": "Siro chanh vàng",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "chai",
+      "conversion_factor": 750,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 206,
+      "unit_cost": 206.6667,
       "active": 1,
-      "note": null
+      "note": "Siro Osterberg chanh vàng (155.000đ/chai 750ml)"
     },
     {
       "code": null,
       "name": "Siro đào",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "chai",
+      "conversion_factor": 1900,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 78,
+      "unit_cost": 74.7368,
       "active": 1,
-      "note": null
+      "note": "Siro đào mật ong Boduo (142.000đ/chai 2,5kg ≈ 1900ml)"
     },
     {
       "code": null,
       "name": "Sữa tươi",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "hộp",
+      "conversion_factor": 1000,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 29,
+      "unit_cost": 30,
       "active": 1,
-      "note": null
+      "note": "Sữa Happy Barn 3,8 (30.000đ/hộp 1000ml)"
     },
     {
       "code": null,
       "name": "Sữa đặc",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
+      "purchase_unit": "hộp",
+      "conversion_factor": 1000,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 65,
+      "active": 1,
+      "note": "Sữa đặc NSPN xanh lục (65.000đ/hộp 1000ml)"
+    },
+    {
+      "code": null,
+      "name": "Vụn dừa nướng JinMiya",
+      "item_type": "RAW",
+      "unit": "túi",
+      "purchase_unit": "túi",
       "conversion_factor": 1,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 46,
+      "unit_cost": 129600,
       "active": 1,
-      "note": null
+      "note": "Vụn dừa nướng JinMiya (129.600đ)"
     },
     {
       "code": null,
       "name": "bột cacao",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 500,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 330,
+      "unit_cost": 340,
       "active": 1,
-      "note": null
+      "note": "bột cacao luave (170.000đ/túi 500g)"
     },
     {
       "code": null,
       "name": "bột khoai môn",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 1000,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 165,
+      "unit_cost": 160,
       "active": 1,
-      "note": null
+      "note": "bột khoai môn suncha (160.000đ/túi 1000g)"
     },
     {
       "code": null,
       "name": "bột matcha",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 500,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
       "unit_cost": 780,
       "active": 1,
-      "note": null
+      "note": "bột matcha redcap (390.000đ/túi 500g)"
     },
     {
       "code": null,
       "name": "bột mix",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 1000,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 156,
+      "unit_cost": 146,
       "active": 1,
-      "note": null
+      "note": "bột mix (146.000đ/túi 1000g)"
+    },
+    {
+      "code": null,
+      "name": "bột socola",
+      "item_type": "RAW",
+      "unit": "gram",
+      "purchase_unit": "túi",
+      "conversion_factor": 1000,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 291,
+      "active": 1,
+      "note": "bột socola (291.000đ/túi 1000g)"
     },
     {
       "code": null,
@@ -430,43 +486,113 @@
       "code": null,
       "name": "cosy gừng",
       "item_type": "RAW",
-      "unit": "túi",
-      "purchase_unit": "túi",
-      "conversion_factor": 1,
+      "unit": "gói",
+      "purchase_unit": "hộp",
+      "conversion_factor": 20,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
       "unit_cost": 1700,
       "active": 1,
-      "note": null
+      "note": "trà gừng Cozy gói (34.000đ/hộp 20 tép)"
     },
     {
       "code": null,
       "name": "cosy quế",
       "item_type": "RAW",
-      "unit": "túi",
-      "purchase_unit": "túi",
+      "unit": "gói",
+      "purchase_unit": "hộp",
+      "conversion_factor": 25,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 1600,
+      "active": 1,
+      "note": "trà quế Cozy gói (40.000đ/hộp 25 tép)"
+    },
+    {
+      "code": null,
+      "name": "cốc 360ml",
+      "item_type": "RAW",
+      "unit": "cái",
+      "purchase_unit": "cây",
       "conversion_factor": 1,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 1480,
+      "unit_cost": 31750,
       "active": 1,
-      "note": null
+      "note": "Đồ khác: cốc 360ml (31.750đ)"
+    },
+    {
+      "code": null,
+      "name": "cốc 500ml",
+      "item_type": "RAW",
+      "unit": "cái",
+      "purchase_unit": "cây",
+      "conversion_factor": 1,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 28500,
+      "active": 1,
+      "note": "Đồ khác: cốc 500ml (28.500đ)"
+    },
+    {
+      "code": null,
+      "name": "cốc 700ml",
+      "item_type": "RAW",
+      "unit": "cái",
+      "purchase_unit": "cây",
+      "conversion_factor": 1,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 37250,
+      "active": 1,
+      "note": "Đồ khác: cốc 700ml (37.250đ)"
     },
     {
       "code": null,
       "name": "cốt dừa",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
+      "purchase_unit": "hộp",
+      "conversion_factor": 400,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 80,
+      "active": 1,
+      "note": "Cốt dừa Xim (32.000đ/hộp 400ml)"
+    },
+    {
+      "code": null,
+      "name": "giấy in",
+      "item_type": "RAW",
+      "unit": "cuộn",
+      "purchase_unit": "cuộn",
       "conversion_factor": 1,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 83.7,
+      "unit_cost": 19100,
       "active": 1,
-      "note": null
+      "note": "Đồ khác: giấy in (19.100đ)"
+    },
+    {
+      "code": null,
+      "name": "giấy ăn",
+      "item_type": "RAW",
+      "unit": "túi",
+      "purchase_unit": "túi",
+      "conversion_factor": 1,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 48800,
+      "active": 1,
+      "note": "Đồ khác: giấy ăn (48.800đ)"
     },
     {
       "code": null,
@@ -486,37 +612,93 @@
       "code": null,
       "name": "hoa cúc",
       "item_type": "RAW",
-      "unit": "bông",
-      "purchase_unit": "bông",
+      "unit": "gram",
+      "purchase_unit": "túi",
+      "conversion_factor": 100,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 900,
+      "active": 1,
+      "note": "Hoa cúc (90.000đ/túi 100g)"
+    },
+    {
+      "code": null,
+      "name": "hướng dương Wingfood",
+      "item_type": "RAW",
+      "unit": "gói",
+      "purchase_unit": "gói",
       "conversion_factor": 1,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 0,
+      "unit_cost": 5400,
       "active": 1,
-      "note": null
+      "note": "hướng dương Wingfood (5.400đ)"
+    },
+    {
+      "code": null,
+      "name": "hướng dương dừa Wingfood",
+      "item_type": "RAW",
+      "unit": "gói",
+      "purchase_unit": "gói",
+      "conversion_factor": 1,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 5400,
+      "active": 1,
+      "note": "hướng dương dừa Wingfood (5.400đ)"
     },
     {
       "code": null,
       "name": "hồng trà",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
+      "purchase_unit": "túi",
+      "conversion_factor": 1000,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 150.12,
+      "active": 1,
+      "note": "hồng trà SunCha (150.120đ/túi 1000g)"
+    },
+    {
+      "code": null,
+      "name": "khô bò",
+      "item_type": "RAW",
+      "unit": "túi",
+      "purchase_unit": "túi",
       "conversion_factor": 1,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 150,
+      "unit_cost": 12000,
       "active": 1,
-      "note": null
+      "note": "khô bò (12.000đ/túi)"
+    },
+    {
+      "code": null,
+      "name": "khô gà",
+      "item_type": "RAW",
+      "unit": "túi",
+      "purchase_unit": "túi",
+      "conversion_factor": 1,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 12000,
+      "active": 1,
+      "note": "khô gà (12.000đ/túi)"
     },
     {
       "code": null,
       "name": "kì tử",
       "item_type": "RAW",
-      "unit": "hạt",
-      "purchase_unit": "hạt",
-      "conversion_factor": 1,
+      "unit": "gram",
+      "purchase_unit": "hộp",
+      "conversion_factor": 235,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
@@ -529,14 +711,28 @@
       "name": "nha đam",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 1000,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
       "unit_cost": 30,
       "active": 1,
-      "note": null
+      "note": "nha đam peso (30.000đ/túi 1000g)"
+    },
+    {
+      "code": null,
+      "name": "nắp",
+      "item_type": "RAW",
+      "unit": "cái",
+      "purchase_unit": "cây",
+      "conversion_factor": 1,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 18000,
+      "active": 1,
+      "note": "Đồ khác: nắp (18.000đ)"
     },
     {
       "code": null,
@@ -557,70 +753,84 @@
       "name": "richs lùn",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "hộp",
+      "conversion_factor": 450,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 69,
+      "unit_cost": 68.8889,
       "active": 1,
-      "note": null
+      "note": "Richs lùn ice hot (31.000đ/hộp 450g)"
     },
     {
       "code": null,
       "name": "siro quế",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "chai",
+      "conversion_factor": 740,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 174,
+      "unit_cost": 175.6757,
       "active": 1,
-      "note": null
+      "note": "siro quế Long beach (130.000đ/chai 740ml)"
     },
     {
       "code": null,
       "name": "siro đường đen",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "chai",
+      "conversion_factor": 2500,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 102.5,
+      "unit_cost": 82.08,
       "active": 1,
-      "note": null
+      "note": "Siro đường đen Wonderfull (205.200đ/chai 2,5l)"
     },
     {
       "code": null,
       "name": "sốt caramel Golden farm",
       "item_type": "RAW",
       "unit": "ml",
-      "purchase_unit": "ml",
-      "conversion_factor": 1,
+      "purchase_unit": "chai",
+      "conversion_factor": 500,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 138,
+      "unit_cost": 138.24,
       "active": 1,
-      "note": null
+      "note": "sốt caramel golden farm (69.120đ/chai 500ml)"
+    },
+    {
+      "code": null,
+      "name": "sốt socola golden farm",
+      "item_type": "RAW",
+      "unit": "ml",
+      "purchase_unit": "chai",
+      "conversion_factor": 500,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 138.24,
+      "active": 1,
+      "note": "sốt socola golden farm (69.120đ/chai 500ml)"
     },
     {
       "code": null,
       "name": "sữa chua",
       "item_type": "RAW",
       "unit": "hộp",
-      "purchase_unit": "hộp",
-      "conversion_factor": 1,
+      "purchase_unit": "thùng",
+      "conversion_factor": 48,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 3700,
+      "unit_cost": 3708.3333,
       "active": 1,
-      "note": null
+      "note": "Sữa chua Đồng Xanh (178.000đ/thùng 48 hộp)"
     },
     {
       "code": null,
@@ -635,6 +845,20 @@
       "unit_cost": 0,
       "active": 1,
       "note": null
+    },
+    {
+      "code": null,
+      "name": "trà bạc hà Cozy gói",
+      "item_type": "RAW",
+      "unit": "gói",
+      "purchase_unit": "hộp",
+      "conversion_factor": 25,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 1360,
+      "active": 1,
+      "note": "trà bạc hà Cozy gói (34.000đ/hộp 25 tép)"
     },
     {
       "code": null,
@@ -655,42 +879,70 @@
       "name": "trà nhài",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 500,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
       "unit_cost": 180,
       "active": 1,
-      "note": null
+      "note": "trà nhài Lạc Vương (90.000đ/túi 500g)"
+    },
+    {
+      "code": null,
+      "name": "trà đào Cozy gói",
+      "item_type": "RAW",
+      "unit": "gói",
+      "purchase_unit": "hộp",
+      "conversion_factor": 20,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 1750,
+      "active": 1,
+      "note": "trà đào Cozy gói (35.000đ/hộp; ước tính 20 tép)"
     },
     {
       "code": null,
       "name": "trân châu",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 2000,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 24.3,
+      "unit_cost": 24,
       "active": 1,
-      "note": null
+      "note": "trân châu trắng 3Q Zion (48.000đ/túi 2000g)"
     },
     {
       "code": null,
       "name": "táo đỏ",
       "item_type": "RAW",
-      "unit": "miếng",
-      "purchase_unit": "miếng",
+      "unit": "gram",
+      "purchase_unit": "túi",
+      "conversion_factor": 200,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 250,
+      "active": 1,
+      "note": "Táo đỏ (50.000đ/túi 200g)"
+    },
+    {
+      "code": null,
+      "name": "túi chữ T",
+      "item_type": "RAW",
+      "unit": "túi",
+      "purchase_unit": "túi",
       "conversion_factor": 1,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
-      "unit_cost": 0,
+      "unit_cost": 54000,
       "active": 1,
-      "note": null
+      "note": "Đồ khác: túi chữ T (54.000đ)"
     },
     {
       "code": null,
@@ -711,14 +963,42 @@
       "name": "Đường cát",
       "item_type": "RAW",
       "unit": "gram",
-      "purchase_unit": "gram",
-      "conversion_factor": 1,
+      "purchase_unit": "túi",
+      "conversion_factor": 1000,
       "yield_qty": 1,
       "deduction_mode": "EXPLODE_ON_SALE",
       "min_stock": 0,
       "unit_cost": 26,
       "active": 1,
-      "note": null
+      "note": "đường cát trắng LamSon (26.000đ/túi 1000g)"
+    },
+    {
+      "code": null,
+      "name": "ống hút nhỏ",
+      "item_type": "RAW",
+      "unit": "túi",
+      "purchase_unit": "túi",
+      "conversion_factor": 1,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 31000,
+      "active": 1,
+      "note": "Đồ khác: ống hút nhỏ (31.000đ)"
+    },
+    {
+      "code": null,
+      "name": "ống hút to",
+      "item_type": "RAW",
+      "unit": "túi",
+      "purchase_unit": "túi",
+      "conversion_factor": 1,
+      "yield_qty": 1,
+      "deduction_mode": "EXPLODE_ON_SALE",
+      "min_stock": 0,
+      "unit_cost": 31000,
+      "active": 1,
+      "note": "Đồ khác: ống hút to (31.000đ)"
     },
     {
       "code": null,
@@ -965,31 +1245,6 @@
   ],
   "product_recipes": [
     {
-      "product_name": "Cà phê bạc sỉu",
-      "items": [
-        {
-          "material_name": "CAFE CHUNG",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 100,
-          "note": null
-        }
-      ]
-    },
-    {
       "product_name": "Cà phê cốt dừa",
       "items": [
         {
@@ -1025,96 +1280,6 @@
       ]
     },
     {
-      "product_name": "Cà phê latte",
-      "items": [
-        {
-          "material_name": "CAFE CHUNG",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 100,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Cà phê muối",
-      "items": [
-        {
-          "material_name": "CAFE CHUNG",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Kem muối",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 100,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Cà phê kem trứng",
-      "items": [
-        {
-          "material_name": "CAFE CHUNG",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Kem trứng",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 100,
-          "note": null
-        }
-      ]
-    },
-    {
       "product_name": "Cà phê nâu (nóng/đá)",
       "items": [
         {
@@ -1145,791 +1310,6 @@
         {
           "material_name": "Đá",
           "quantity": 100,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Americano chanh vàng",
-      "items": [
-        {
-          "material_name": "Cà phê nước 2",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Siro chanh vàng",
-          "quantity": 25,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 5,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Americano đào",
-      "items": [
-        {
-          "material_name": "Cà phê nước 2",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Siro đào",
-          "quantity": 25,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 100,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Americano đá",
-      "items": [
-        {
-          "material_name": "Cà phê nước 2",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 100,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Cold Brew đào",
-      "items": [
-        {
-          "material_name": "Coldbrew",
-          "quantity": 125,
-          "note": null
-        },
-        {
-          "material_name": "Siro đào",
-          "quantity": 25,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 100,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Cold Brew chanh vàng",
-      "items": [
-        {
-          "material_name": "Coldbrew",
-          "quantity": 125,
-          "note": null
-        },
-        {
-          "material_name": "Siro chanh vàng",
-          "quantity": 25,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 5,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Cold Brew đá",
-      "items": [
-        {
-          "material_name": "Coldbrew",
-          "quantity": 180,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 130,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Cacao bạc hà",
-      "items": [
-        {
-          "material_name": "Siro bạc hà",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 80,
-          "note": null
-        },
-        {
-          "material_name": "bột cacao",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 120,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 10,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Cacao kem muối",
-      "items": [
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "bột cacao",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 120,
-          "note": null
-        },
-        {
-          "material_name": "Kem muối",
-          "quantity": 30,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Cacao nóng/đá",
-      "items": [
-        {
-          "material_name": "bột cacao",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 130,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Cacao latte",
-      "items": [
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "bột cacao",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 120,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 10,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Khoai môn kem muối",
-      "items": [
-        {
-          "material_name": "bột khoai môn",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Kem muối",
-          "quantity": 30,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Khoai môn latte",
-      "items": [
-        {
-          "material_name": "bột khoai môn",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 130,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Khoai môn sữa dừa",
-      "items": [
-        {
-          "material_name": "bột khoai môn",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "cốt dừa",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 100,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Matcha latte",
-      "items": [
-        {
-          "material_name": "bột matcha",
-          "quantity": 3,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 120,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Matcha kem muối",
-      "items": [
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "bột matcha",
-          "quantity": 3,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 120,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Kem muối",
-          "quantity": 30,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Matcha caramel",
-      "items": [
-        {
-          "material_name": "bột matcha",
-          "quantity": 3,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "sốt caramel Golden farm",
-          "quantity": 25,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 120,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc cafe",
-      "items": [
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "CAFE CHUNG",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 120,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc dâu",
-      "items": [
-        {
-          "material_name": "Mứt dâu",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 130,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc việt quất",
-      "items": [
-        {
-          "material_name": "Mứt việt quất",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 130,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc vải",
-      "items": [
-        {
-          "material_name": "Mứt vải",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 130,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc xoài",
-      "items": [
-        {
-          "material_name": "Mứt xoài",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 130,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc đá",
-      "items": [
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 130,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc ổi",
-      "items": [
-        {
-          "material_name": "Mứt ổi",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 130,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa tươi trân châu đường đen",
-      "items": [
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 180,
-          "note": null
-        },
-        {
-          "material_name": "trân châu",
-          "quantity": 60,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 150,
-          "note": null
-        },
-        {
-          "material_name": "siro đường đen",
-          "quantity": 25,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà sữa bạc hà",
-      "items": [
-        {
-          "material_name": "Đá",
-          "quantity": 150,
-          "note": null
-        },
-        {
-          "material_name": "cốt trà sữa",
-          "quantity": 170,
-          "note": null
-        },
-        {
-          "material_name": "Siro bạc hà",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "trân châu",
-          "quantity": 60,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà sữa kem muối",
-      "items": [
-        {
-          "material_name": "cốt trà sữa",
-          "quantity": 180,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 150,
-          "note": null
-        },
-        {
-          "material_name": "trân châu",
-          "quantity": 60,
-          "note": null
-        },
-        {
-          "material_name": "Kem muối",
-          "quantity": 30,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà sữa kem trứng",
-      "items": [
-        {
-          "material_name": "Kem trứng",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "cốt trà sữa",
-          "quantity": 180,
-          "note": null
-        },
-        {
-          "material_name": "trân châu",
-          "quantity": 60,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 150,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà sữa khoai môn",
-      "items": [
-        {
-          "material_name": "cốt trà sữa",
-          "quantity": 150,
-          "note": null
-        },
-        {
-          "material_name": "bột khoai môn",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 150,
-          "note": null
-        },
-        {
-          "material_name": "trân châu",
-          "quantity": 60,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà sữa trân châu",
-      "items": [
-        {
-          "material_name": "cốt trà sữa",
-          "quantity": 200,
-          "note": null
-        },
-        {
-          "material_name": "trân châu",
-          "quantity": 60,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 150,
           "note": null
         }
       ]
@@ -1965,26 +1345,6 @@
       ]
     },
     {
-      "product_name": "Trà gừng mật ong",
-      "items": [
-        {
-          "material_name": "cosy gừng",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Mật ong",
-          "quantity": 15,
-          "note": null
-        },
-        {
-          "material_name": "gừng tươi",
-          "quantity": 3,
-          "note": null
-        }
-      ]
-    },
-    {
       "product_name": "Trà hoa 7 màu",
       "items": [
         {
@@ -1995,296 +1355,51 @@
       ]
     },
     {
-      "product_name": "Trà hoa cúc",
-      "items": [
-        {
-          "material_name": "Cosy hoa cúc",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "hoa cúc",
-          "quantity": 2,
-          "note": null
-        },
-        {
-          "material_name": "kì tử",
-          "quantity": 4,
-          "note": null
-        },
-        {
-          "material_name": "táo đỏ",
-          "quantity": 4,
-          "note": null
-        },
-        {
-          "material_name": "Mật ong",
-          "quantity": 15,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà chanh vàng",
-      "items": [
-        {
-          "material_name": "Cốt trà nhài",
-          "quantity": 130,
-          "note": null
-        },
-        {
-          "material_name": "Siro chanh vàng",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 150,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà dâu nam mỹ",
-      "items": [
-        {
-          "material_name": "Cốt trà nhài",
-          "quantity": 130,
-          "note": null
-        },
-        {
-          "material_name": "Mứt dâu",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 150,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà việt quất",
-      "items": [
-        {
-          "material_name": "Cốt trà nhài",
-          "quantity": 130,
-          "note": null
-        },
-        {
-          "material_name": "Mứt việt quất",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 150,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà vải lài",
-      "items": [
-        {
-          "material_name": "Cốt trà nhài",
-          "quantity": 130,
-          "note": null
-        },
-        {
-          "material_name": "Mứt vải",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 150,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà xoài nhiệt đới",
-      "items": [
-        {
-          "material_name": "Cốt trà nhài",
-          "quantity": 130,
-          "note": null
-        },
-        {
-          "material_name": "Mứt xoài",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 150,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà ổi hồng",
-      "items": [
-        {
-          "material_name": "Cốt trà nhài",
-          "quantity": 130,
-          "note": null
-        },
-        {
-          "material_name": "Mứt ổi",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 150,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
-        }
-      ]
-    }
-  ],
-  "product_variant_recipes": [
-    {
       "product_name": "Cà phê bạc sỉu",
-      "variant_keyword": "Size L",
       "items": [
         {
           "material_name": "CAFE CHUNG",
-          "quantity": 60,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
           "quantity": 40,
           "note": null
         },
         {
-          "material_name": "Sữa đặc",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 150,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Cà phê latte",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "CAFE CHUNG",
-          "quantity": 50,
-          "note": null
-        },
-        {
           "material_name": "Sữa tươi",
-          "quantity": 120,
+          "quantity": 25,
           "note": null
         },
         {
           "material_name": "Sữa đặc",
-          "quantity": 10,
+          "quantity": 25,
           "note": null
         },
         {
           "material_name": "Đá",
           "quantity": 200,
           "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
         }
       ]
     },
     {
       "product_name": "Cà phê muối",
-      "variant_keyword": "Size L",
       "items": [
         {
           "material_name": "CAFE CHUNG",
-          "quantity": 40,
+          "quantity": 30,
           "note": null
         },
         {
           "material_name": "Kem muối",
-          "quantity": 40,
+          "quantity": 30,
           "note": null
         },
         {
           "material_name": "Sữa tươi",
-          "quantity": 30,
+          "quantity": 20,
           "note": null
         },
         {
           "material_name": "Sữa đặc",
-          "quantity": 30,
+          "quantity": 20,
           "note": null
         },
         {
@@ -2296,7 +1411,6 @@
     },
     {
       "product_name": "Cà phê kem trứng",
-      "variant_keyword": "Size L",
       "items": [
         {
           "material_name": "CAFE CHUNG",
@@ -2326,12 +1440,1075 @@
       ]
     },
     {
+      "product_name": "Cà phê latte",
+      "items": [
+        {
+          "material_name": "CAFE CHUNG",
+          "quantity": 40,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 100,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Americano đá",
+      "items": [
+        {
+          "material_name": "Cà phê nước 2",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Americano chanh vàng",
+      "items": [
+        {
+          "material_name": "Cà phê nước 2",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Siro chanh vàng",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Americano đào",
+      "items": [
+        {
+          "material_name": "Cà phê nước 2",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Siro đào",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cold Brew đá",
+      "items": [
+        {
+          "material_name": "Coldbrew",
+          "quantity": 180,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cold Brew chanh vàng",
+      "items": [
+        {
+          "material_name": "Coldbrew",
+          "quantity": 125,
+          "note": null
+        },
+        {
+          "material_name": "Siro chanh vàng",
+          "quantity": 25,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 5,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cold Brew đào",
+      "items": [
+        {
+          "material_name": "Coldbrew",
+          "quantity": 125,
+          "note": null
+        },
+        {
+          "material_name": "Siro đào",
+          "quantity": 25,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà chanh vàng",
+      "items": [
+        {
+          "material_name": "Cốt trà nhài",
+          "quantity": 130,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Siro chanh vàng",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà dâu nam mỹ",
+      "items": [
+        {
+          "material_name": "Cốt trà nhài",
+          "quantity": 130,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Mứt dâu",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà việt quất",
+      "items": [
+        {
+          "material_name": "Cốt trà nhài",
+          "quantity": 130,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Mứt việt quất",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà vải lài",
+      "items": [
+        {
+          "material_name": "Cốt trà nhài",
+          "quantity": 130,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Mứt vải",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà xoài nhiệt đới",
+      "items": [
+        {
+          "material_name": "Cốt trà nhài",
+          "quantity": 130,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Mứt xoài",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà ổi hồng",
+      "items": [
+        {
+          "material_name": "Cốt trà nhài",
+          "quantity": 130,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Mứt ổi",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà sữa trân châu",
+      "items": [
+        {
+          "material_name": "cốt trà sữa",
+          "quantity": 200,
+          "note": null
+        },
+        {
+          "material_name": "trân châu",
+          "quantity": 60,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà sữa kem trứng",
+      "items": [
+        {
+          "material_name": "cốt trà sữa",
+          "quantity": 150,
+          "note": null
+        },
+        {
+          "material_name": "trân châu",
+          "quantity": 60,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        },
+        {
+          "material_name": "Kem trứng",
+          "quantity": 30,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà sữa kem muối",
+      "items": [
+        {
+          "material_name": "cốt trà sữa",
+          "quantity": 150,
+          "note": null
+        },
+        {
+          "material_name": "trân châu",
+          "quantity": 60,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        },
+        {
+          "material_name": "Kem muối",
+          "quantity": 30,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà sữa khoai môn",
+      "items": [
+        {
+          "material_name": "bột khoai môn",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "cốt trà sữa",
+          "quantity": 150,
+          "note": null
+        },
+        {
+          "material_name": "trân châu",
+          "quantity": 60,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà sữa bạc hà",
+      "items": [
+        {
+          "material_name": "cốt trà sữa",
+          "quantity": 150,
+          "note": null
+        },
+        {
+          "material_name": "trân châu",
+          "quantity": 60,
+          "note": null
+        },
+        {
+          "material_name": "Siro bạc hà",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa tươi trân châu đường đen",
+      "items": [
+        {
+          "material_name": "siro đường đen",
+          "quantity": 25,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 150,
+          "note": null
+        },
+        {
+          "material_name": "trân châu",
+          "quantity": 60,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc đá",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc cafe",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "CAFE CHUNG",
+          "quantity": 25,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc dâu",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Mứt dâu",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc việt quất",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Mứt việt quất",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc vải",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Mứt vải",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc xoài",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Mứt xoài",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc ổi",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "Mứt ổi",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà gừng mật ong",
+      "items": [
+        {
+          "material_name": "cosy gừng",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "gừng tươi",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Mật ong",
+          "quantity": 15,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà hoa cúc",
+      "items": [
+        {
+          "material_name": "Cosy hoa cúc",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "hoa cúc",
+          "quantity": 3,
+          "note": null
+        },
+        {
+          "material_name": "kì tử",
+          "quantity": 4,
+          "note": null
+        },
+        {
+          "material_name": "táo đỏ",
+          "quantity": 4,
+          "note": null
+        },
+        {
+          "material_name": "Mật ong",
+          "quantity": 15,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Matcha latte",
+      "items": [
+        {
+          "material_name": "bột matcha",
+          "quantity": 3,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 100,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Matcha kem muối",
+      "items": [
+        {
+          "material_name": "bột matcha",
+          "quantity": 4,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Kem muối",
+          "quantity": 30,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Matcha caramel",
+      "items": [
+        {
+          "material_name": "bột matcha",
+          "quantity": 3,
+          "note": null
+        },
+        {
+          "material_name": "sốt caramel Golden farm",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 120,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 100,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cacao nóng/đá",
+      "items": [
+        {
+          "material_name": "bột cacao",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cacao kem muối",
+      "items": [
+        {
+          "material_name": "bột cacao",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 180,
+          "note": null
+        },
+        {
+          "material_name": "Kem muối",
+          "quantity": 30,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cacao latte",
+      "items": [
+        {
+          "material_name": "bột cacao",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 100,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cacao bạc hà",
+      "items": [
+        {
+          "material_name": "bột cacao",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 80,
+          "note": null
+        },
+        {
+          "material_name": "Siro bạc hà",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 15,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 150,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Khoai môn latte",
+      "items": [
+        {
+          "material_name": "bột khoai môn",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 100,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Khoai môn sữa dừa",
+      "items": [
+        {
+          "material_name": "bột khoai môn",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 15,
+          "note": null
+        },
+        {
+          "material_name": "cốt dừa",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 100,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Khoai môn kem muối",
+      "items": [
+        {
+          "material_name": "bột khoai môn",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Kem muối",
+          "quantity": 30,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "product_variant_recipes": [
+    {
+      "product_name": "Cà phê đen (nóng/đá)",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "CAFE ĐEN",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 150,
+          "note": null
+        }
+      ]
+    },
+    {
       "product_name": "Cà phê nâu (nóng/đá)",
       "variant_keyword": "Size L",
       "items": [
         {
           "material_name": "CAFE CHUNG",
-          "quantity": 80,
+          "quantity": 75,
           "note": null
         },
         {
@@ -2347,17 +2524,131 @@
       ]
     },
     {
-      "product_name": "Cà phê đen (nóng/đá)",
+      "product_name": "Cà phê bạc sỉu",
       "variant_keyword": "Size L",
       "items": [
         {
-          "material_name": "CAFE ĐEN",
-          "quantity": 100,
+          "material_name": "CAFE CHUNG",
+          "quantity": 60,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 40,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 40,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cà phê muối",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "CAFE CHUNG",
+          "quantity": 45,
+          "note": null
+        },
+        {
+          "material_name": "Kem muối",
+          "quantity": 40,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 250,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cà phê kem trứng",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "CAFE CHUNG",
+          "quantity": 45,
+          "note": null
+        },
+        {
+          "material_name": "Kem trứng",
+          "quantity": 40,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 250,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cà phê latte",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "CAFE CHUNG",
+          "quantity": 60,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 120,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 30,
           "note": null
         },
         {
           "material_name": "Đá",
           "quantity": 150,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Americano đá",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Cà phê nước 2",
+          "quantity": 150,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
           "note": null
         }
       ]
@@ -2377,13 +2668,13 @@
           "note": null
         },
         {
-          "material_name": "Đá",
-          "quantity": 150,
+          "material_name": "Đường nước",
+          "quantity": 15,
           "note": null
         },
         {
-          "material_name": "Đường nước",
-          "quantity": 10,
+          "material_name": "Đá",
+          "quantity": 300,
           "note": null
         }
       ]
@@ -2403,24 +2694,55 @@
           "note": null
         },
         {
+          "material_name": "Đường nước",
+          "quantity": 15,
+          "note": null
+        },
+        {
           "material_name": "Đá",
-          "quantity": 100,
+          "quantity": 300,
           "note": null
         }
       ]
     },
     {
-      "product_name": "Americano đá",
+      "product_name": "Cold Brew đá",
       "variant_keyword": "Size L",
       "items": [
         {
-          "material_name": "Cà phê nước 2",
-          "quantity": 150,
+          "material_name": "Coldbrew",
+          "quantity": 270,
           "note": null
         },
         {
           "material_name": "Đá",
-          "quantity": 150,
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cold Brew chanh vàng",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Coldbrew",
+          "quantity": 200,
+          "note": null
+        },
+        {
+          "material_name": "Siro chanh vàng",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 10,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
           "note": null
         }
       ]
@@ -2441,22 +2763,647 @@
         },
         {
           "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà chanh vàng",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Cốt trà nhài",
+          "quantity": 200,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Siro chanh vàng",
+          "quantity": 45,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà dâu nam mỹ",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Cốt trà nhài",
+          "quantity": 200,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Mứt dâu",
+          "quantity": 45,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà việt quất",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Cốt trà nhài",
+          "quantity": 200,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Mứt việt quất",
+          "quantity": 45,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà vải lài",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Cốt trà nhài",
+          "quantity": 200,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Mứt vải",
+          "quantity": 45,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà xoài nhiệt đới",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Cốt trà nhài",
+          "quantity": 200,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Mứt xoài",
+          "quantity": 45,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà ổi hồng",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Cốt trà nhài",
+          "quantity": 200,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Mứt ổi",
+          "quantity": 45,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà sữa trân châu",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "cốt trà sữa",
+          "quantity": 250,
+          "note": null
+        },
+        {
+          "material_name": "trân châu",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà sữa kem trứng",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "cốt trà sữa",
+          "quantity": 220,
+          "note": null
+        },
+        {
+          "material_name": "trân châu",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        },
+        {
+          "material_name": "Kem trứng",
+          "quantity": 40,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà sữa kem muối",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "cốt trà sữa",
+          "quantity": 220,
+          "note": null
+        },
+        {
+          "material_name": "trân châu",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        },
+        {
+          "material_name": "Kem muối",
+          "quantity": 40,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà sữa khoai môn",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "bột khoai môn",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "cốt trà sữa",
+          "quantity": 220,
+          "note": null
+        },
+        {
+          "material_name": "trân châu",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Trà sữa bạc hà",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "cốt trà sữa",
+          "quantity": 220,
+          "note": null
+        },
+        {
+          "material_name": "trân châu",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Siro bạc hà",
+          "quantity": 25,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa tươi trân châu đường đen",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "siro đường đen",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 220,
+          "note": null
+        },
+        {
+          "material_name": "trân châu",
+          "quantity": 60,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc đá",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 50,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc cafe",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 50,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 15,
+          "note": null
+        },
+        {
+          "material_name": "CAFE CHUNG",
+          "quantity": 40,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc dâu",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 50,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Mứt dâu",
+          "quantity": 40,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc việt quất",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 50,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Mứt việt quất",
+          "quantity": 40,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc vải",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 50,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Mứt vải",
+          "quantity": 40,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc xoài",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 50,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Mứt xoài",
+          "quantity": 40,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Sữa chua lắc ổi",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 50,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "sữa chua",
+          "quantity": 1,
+          "note": null
+        },
+        {
+          "material_name": "quất",
+          "quantity": 2,
+          "note": null
+        },
+        {
+          "material_name": "Mứt ổi",
+          "quantity": 40,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Matcha latte",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "bột matcha",
+          "quantity": 4,
+          "note": null
+        },
+        {
+          "material_name": "Sữa tươi",
+          "quantity": 180,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
           "quantity": 150,
           "note": null
         }
       ]
     },
     {
-      "product_name": "Cold Brew chanh vàng",
+      "product_name": "Matcha kem muối",
       "variant_keyword": "Size L",
       "items": [
         {
-          "material_name": "Coldbrew",
-          "quantity": 200,
+          "material_name": "bột matcha",
+          "quantity": 6,
           "note": null
         },
         {
-          "material_name": "Siro chanh vàng",
+          "material_name": "Sữa tươi",
+          "quantity": 180,
+          "note": null
+        },
+        {
+          "material_name": "Đường nước",
           "quantity": 30,
           "note": null
         },
@@ -2466,81 +3413,39 @@
           "note": null
         },
         {
-          "material_name": "Đường nước",
-          "quantity": 10,
+          "material_name": "Kem muối",
+          "quantity": 40,
           "note": null
         }
       ]
     },
     {
-      "product_name": "Cold Brew đá",
+      "product_name": "Matcha caramel",
       "variant_keyword": "Size L",
       "items": [
         {
-          "material_name": "Coldbrew",
-          "quantity": 270,
+          "material_name": "bột matcha",
+          "quantity": 4,
           "note": null
         },
         {
-          "material_name": "Đá",
-          "quantity": 180,
+          "material_name": "sốt caramel Golden farm",
+          "quantity": 30,
           "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Cacao bạc hà",
-      "variant_keyword": "Size L",
-      "items": [
+        },
         {
-          "material_name": "Siro bạc hà",
-          "quantity": 25,
+          "material_name": "Đường nước",
+          "quantity": 15,
           "note": null
         },
         {
           "material_name": "Sữa tươi",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "bột cacao",
-          "quantity": 15,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
           "quantity": 180,
           "note": null
         },
         {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Cacao kem muối",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 25,
-          "note": null
-        },
-        {
-          "material_name": "bột cacao",
-          "quantity": 15,
-          "note": null
-        },
-        {
           "material_name": "Đá",
-          "quantity": 180,
-          "note": null
-        },
-        {
-          "material_name": "Kem muối",
-          "quantity": 40,
+          "quantity": 150,
           "note": null
         }
       ]
@@ -2561,7 +3466,33 @@
         },
         {
           "material_name": "Đá",
-          "quantity": 180,
+          "quantity": 300,
+          "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cacao kem muối",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "bột cacao",
+          "quantity": 15,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 30,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 270,
+          "note": null
+        },
+        {
+          "material_name": "Kem muối",
+          "quantity": 40,
           "note": null
         }
       ]
@@ -2571,59 +3502,54 @@
       "variant_keyword": "Size L",
       "items": [
         {
+          "material_name": "bột cacao",
+          "quantity": 15,
+          "note": null
+        },
+        {
           "material_name": "Sữa tươi",
           "quantity": 120,
           "note": null
         },
         {
           "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "bột cacao",
-          "quantity": 15,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 180,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Khoai môn kem muối",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "bột khoai môn",
           "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 120,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 25,
           "note": null
         },
         {
           "material_name": "Đá",
           "quantity": 150,
           "note": null
+        }
+      ]
+    },
+    {
+      "product_name": "Cacao bạc hà",
+      "variant_keyword": "Size L",
+      "items": [
+        {
+          "material_name": "bột cacao",
+          "quantity": 15,
+          "note": null
         },
         {
-          "material_name": "Kem muối",
-          "quantity": 40,
+          "material_name": "Sữa tươi",
+          "quantity": 100,
+          "note": null
+        },
+        {
+          "material_name": "Siro bạc hà",
+          "quantity": 25,
+          "note": null
+        },
+        {
+          "material_name": "Sữa đặc",
+          "quantity": 20,
+          "note": null
+        },
+        {
+          "material_name": "Đá",
+          "quantity": 200,
           "note": null
         }
       ]
@@ -2644,12 +3570,12 @@
         },
         {
           "material_name": "Sữa đặc",
-          "quantity": 25,
+          "quantity": 30,
           "note": null
         },
         {
           "material_name": "Đá",
-          "quantity": 180,
+          "quantity": 150,
           "note": null
         }
       ]
@@ -2675,7 +3601,7 @@
         },
         {
           "material_name": "cốt dừa",
-          "quantity": 30,
+          "quantity": 45,
           "note": null
         },
         {
@@ -2686,508 +3612,17 @@
       ]
     },
     {
-      "product_name": "Matcha latte",
+      "product_name": "Khoai môn kem muối",
       "variant_keyword": "Size L",
       "items": [
-        {
-          "material_name": "bột matcha",
-          "quantity": 4,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 120,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 20,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 180,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Matcha kem muối",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "bột matcha",
-          "quantity": 4,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 120,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 25,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 180,
-          "note": null
-        },
-        {
-          "material_name": "Kem muối",
-          "quantity": 40,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Matcha caramel",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "bột matcha",
-          "quantity": 4,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 120,
-          "note": null
-        },
-        {
-          "material_name": "sốt caramel Golden farm",
-          "quantity": 25,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 15,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 180,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc cafe",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "CAFE CHUNG",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 180,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc dâu",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Mứt dâu",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 180,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc việt quất",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Mứt việt quất",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 180,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc vải",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Mứt vải",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 180,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc xoài",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Mứt xoài",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 180,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc đá",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 30,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 180,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa chua lắc ổi",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Mứt ổi",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "Sữa đặc",
-          "quantity": 10,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "sữa chua",
-          "quantity": 1,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 180,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Sữa tươi trân châu đường đen",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Sữa tươi",
-          "quantity": 270,
-          "note": null
-        },
-        {
-          "material_name": "trân châu",
-          "quantity": 60,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 200,
-          "note": null
-        },
-        {
-          "material_name": "siro đường đen",
-          "quantity": 30,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà sữa bạc hà",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Đá",
-          "quantity": 200,
-          "note": null
-        },
-        {
-          "material_name": "cốt trà sữa",
-          "quantity": 250,
-          "note": null
-        },
-        {
-          "material_name": "Siro bạc hà",
-          "quantity": 25,
-          "note": null
-        },
-        {
-          "material_name": "trân châu",
-          "quantity": 100,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà sữa kem muối",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "cốt trà sữa",
-          "quantity": 250,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 200,
-          "note": null
-        },
-        {
-          "material_name": "trân châu",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Kem muối",
-          "quantity": 40,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà sữa kem trứng",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Kem trứng",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "cốt trà sữa",
-          "quantity": 250,
-          "note": null
-        },
-        {
-          "material_name": "trân châu",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 200,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà sữa khoai môn",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "cốt trà sữa",
-          "quantity": 200,
-          "note": null
-        },
         {
           "material_name": "bột khoai môn",
-          "quantity": 25,
+          "quantity": 30,
           "note": null
         },
         {
-          "material_name": "Đá",
-          "quantity": 200,
-          "note": null
-        },
-        {
-          "material_name": "trân châu",
-          "quantity": 100,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà sữa trân châu",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "cốt trà sữa",
-          "quantity": 250,
-          "note": null
-        },
-        {
-          "material_name": "trân châu",
-          "quantity": 100,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 200,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà chanh vàng",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Cốt trà nhài",
-          "quantity": 200,
-          "note": null
-        },
-        {
-          "material_name": "Siro chanh vàng",
-          "quantity": 40,
+          "material_name": "Sữa tươi",
+          "quantity": 120,
           "note": null
         },
         {
@@ -3196,168 +3631,13 @@
           "note": null
         },
         {
-          "material_name": "quất",
-          "quantity": 2,
-          "note": null
-        },
-        {
           "material_name": "Đá",
-          "quantity": 220,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà dâu nam mỹ",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Cốt trà nhài",
-          "quantity": 200,
+          "quantity": 150,
           "note": null
         },
         {
-          "material_name": "Mứt dâu",
+          "material_name": "Kem muối",
           "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 2,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 220,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 30,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà việt quất",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Cốt trà nhài",
-          "quantity": 200,
-          "note": null
-        },
-        {
-          "material_name": "Mứt việt quất",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 2,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 220,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 30,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà vải lài",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Cốt trà nhài",
-          "quantity": 200,
-          "note": null
-        },
-        {
-          "material_name": "Mứt vải",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 2,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 220,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 30,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà xoài nhiệt đới",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Cốt trà nhài",
-          "quantity": 200,
-          "note": null
-        },
-        {
-          "material_name": "Mứt xoài",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 2,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 220,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 30,
-          "note": null
-        }
-      ]
-    },
-    {
-      "product_name": "Trà ổi hồng",
-      "variant_keyword": "Size L",
-      "items": [
-        {
-          "material_name": "Cốt trà nhài",
-          "quantity": 200,
-          "note": null
-        },
-        {
-          "material_name": "Mứt ổi",
-          "quantity": 40,
-          "note": null
-        },
-        {
-          "material_name": "quất",
-          "quantity": 2,
-          "note": null
-        },
-        {
-          "material_name": "Đá",
-          "quantity": 220,
-          "note": null
-        },
-        {
-          "material_name": "Đường nước",
-          "quantity": 30,
           "note": null
         }
       ]

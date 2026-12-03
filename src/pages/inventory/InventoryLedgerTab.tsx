@@ -81,7 +81,9 @@ export function InventoryLedgerTab({ refreshTrigger, onChanged, onSuccess, onErr
 
   const filteredLedger = useMemo(() => {
     if (!ledgerReport) return []
-    return ledgerReport.inventory_ledger.filter((r) => matchSearchWithAcronym(r.material_name, search))
+    return ledgerReport.inventory_ledger.filter(
+      (r) => r.item_type === 'RAW' && matchSearchWithAcronym(r.material_name, search)
+    )
   }, [ledgerReport, search])
 
   const totalImportMoney = filteredImports.reduce((s, m) => s + (m.total_cost || 0), 0)

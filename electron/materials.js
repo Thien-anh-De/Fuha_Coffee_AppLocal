@@ -1186,6 +1186,36 @@ export function createMaterialDbMethods(getDatabase) {
       }
       if (updates.min_stock !== undefined) { fields.push('min_stock = ?'); values.push(roundQty(updates.min_stock)) }
       if (updates.unit_cost !== undefined) { fields.push('unit_cost = ?'); values.push(Number(updates.unit_cost) || 0) }
+      if (updates.current_stock !== undefined) {
+        const nextStock = roundQty(Number(updates.current_stock) || 0)
+        const oldStock = roundQty(Number(existing.current_stock) || 0)
+        fields.push('current_stock = ?'); values.push(nextStock)
+        const diff = roundQty(nextStock - oldStock)
+        if (diff !== 0) {
+          const { id: safeUserId, name: userName } = resolveValidProfileId(db, updates.user_id)
+          const uCost = Number(updates.unit_cost !== undefined ? updates.unit_cost : existing.unit_cost) || 0
+          db.prepare(`
+            INSERT INTO stock_movements (
+              id, material_id, material_name, unit, movement_type, qty_change,
+              balance_after, unit_cost, total_cost, reference_type, reference_id,
+              created_by, created_by_name, note
+            ) VALUES (?, ?, ?, ?, 'STOCKTAKE_ADJUST', ?, ?, ?, ?, 'manual_adjust', ?, ?, ?, ?)
+          `).run(
+            'mov-' + crypto.randomUUID(),
+            id,
+            updates.name !== undefined ? String(updates.name).trim() : existing.name,
+            updates.unit !== undefined ? String(updates.unit).trim() : existing.unit,
+            diff,
+            nextStock,
+            uCost,
+            Math.round(Math.abs(diff) * uCost),
+            id,
+            safeUserId,
+            userName || 'Quản lý',
+            `Chỉnh sửa tồn kho trực tiếp: ${oldStock} → ${nextStock}`
+          )
+        }
+      }
       if (updates.active !== undefined) { fields.push('active = ?'); values.push(updates.active ? 1 : 0) }
       if (updates.note !== undefined) { fields.push('note = ?'); values.push(updates.note) }
 
@@ -1651,7 +1681,8 @@ export function createMaterialDbMethods(getDatabase) {
       }
 
       return runInTransaction(db, () => {
-        const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
+        const { id: safeUserId, name: profileName } = resolveValidProfileId(db, payload?.user_id)
+        const userName = payload?.staff_name ? String(payload.staff_name).trim() : profileName
         const todayStr = new Date().toISOString().slice(0, 10)
         const batchId = 'imp-' + crypto.randomUUID().substring(0, 8)
         let importedCount = 0
@@ -1836,7 +1867,8 @@ export function createMaterialDbMethods(getDatabase) {
       if (items.length === 0) throw new Error('Vui lòng nhập ít nhất 1 nguyên liệu vào phiếu')
 
       return runInTransaction(db, () => {
-        const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
+        const { id: safeUserId, name: profileName } = resolveValidProfileId(db, payload?.user_id)
+        const userName = payload?.staff_name ? String(payload.staff_name).trim() : profileName
         const todayStr = new Date().toISOString().slice(0, 10)
         const rawDate = String(payload?.import_date || todayStr).trim().slice(0, 10)
         const importDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayStr
@@ -2021,7 +2053,8 @@ export function createMaterialDbMethods(getDatabase) {
         db.prepare("DELETE FROM import_voucher_items WHERE voucher_id = ?").run(voucherId)
 
         // 2. Áp dụng dòng mới
-        const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
+        const { id: safeUserId, name: profileName } = resolveValidProfileId(db, payload?.user_id)
+        const userName = payload?.staff_name ? String(payload.staff_name).trim() : profileName
         const todayStr = new Date().toISOString().slice(0, 10)
         const rawDate = String(payload?.import_date || existing.import_date).trim().slice(0, 10)
         const importDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : existing.import_date
@@ -2221,7 +2254,8 @@ export function createMaterialDbMethods(getDatabase) {
       }
 
       return runInTransaction(db, () => {
-        const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
+        const { id: safeUserId, name: profileName } = resolveValidProfileId(db, payload?.user_id)
+        const userName = payload?.staff_name ? String(payload.staff_name).trim() : profileName
         const todayStr = new Date().toISOString().slice(0, 10)
         const batchId = 'use-' + crypto.randomUUID().substring(0, 8)
         let deductedCount = 0
@@ -2377,7 +2411,8 @@ export function createMaterialDbMethods(getDatabase) {
       if (items.length === 0) throw new Error('Vui lòng nhập ít nhất 1 nguyên liệu vào phiếu')
 
       return runInTransaction(db, () => {
-        const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
+        const { id: safeUserId, name: profileName } = resolveValidProfileId(db, payload?.user_id)
+        const userName = payload?.staff_name ? String(payload.staff_name).trim() : profileName
         const todayStr = new Date().toISOString().slice(0, 10)
         const rawDate = String(payload?.usage_date || todayStr).trim().slice(0, 10)
         const usageDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayStr
@@ -2524,16 +2559,17 @@ export function createMaterialDbMethods(getDatabase) {
         db.prepare("DELETE FROM shift_usage_voucher_items WHERE voucher_id = ?").run(voucherId)
 
         // 2. Cập nhật thông tin phiếu & áp dụng các dòng mới
-        const { id: safeUserId, name: userName } = resolveValidProfileId(db, payload?.user_id)
+        const { id: safeUserId, name: profileName } = resolveValidProfileId(db, payload?.user_id)
+        const userName = payload?.staff_name ? String(payload.staff_name).trim() : (existing.created_by_name || profileName)
         const todayStr = new Date().toISOString().slice(0, 10)
         const rawDate = String(payload?.usage_date || existing.usage_date).trim().slice(0, 10)
         const usageDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : existing.usage_date
 
         db.prepare(`
           UPDATE shift_usage_vouchers
-          SET usage_date = ?, note = ?, updated_at = datetime('now', 'localtime')
+          SET usage_date = ?, note = ?, created_by_name = ?, updated_at = datetime('now', 'localtime')
           WHERE id = ?
-        `).run(usageDate, payload?.note ? String(payload.note).trim() : null, voucherId)
+        `).run(usageDate, payload?.note ? String(payload.note).trim() : null, userName, voucherId)
 
         const insItem = db.prepare(`
           INSERT INTO shift_usage_voucher_items (
@@ -3159,6 +3195,7 @@ export function createMaterialDbMethods(getDatabase) {
 
       const ledgerByMat = new Map()
       for (const m of materials) {
+        if (m.item_type !== 'RAW') continue
         const curStock = Number(m.current_stock) || 0
         const opening = roundQty(curStock - (netFromStartMap.get(m.id) || 0))
         const closing = roundQty(curStock - (netAfterToMap.get(m.id) || 0))
@@ -3639,13 +3676,15 @@ export function createMaterialDbMethods(getDatabase) {
   }
 }
 
-export function importMaterialsAndRecipesPayload(db, payload) {
+export function importMaterialsAndRecipesPayload(db, payload, options = {}) {
   if (!payload || typeof payload !== 'object') {
     throw new Error('Dữ liệu JSON không hợp lệ')
   }
+  const syncExisting = Boolean(options?.syncExisting)
 
   return runInTransaction(db, () => {
     let addedMaterials = 0
+    let updatedMaterials = 0
     let addedProductRecipes = 0
     let addedMaterialRecipes = 0
 
@@ -3666,10 +3705,12 @@ export function importMaterialsAndRecipesPayload(db, payload) {
     }
 
     // 3. Materials (match by normalized name)
-    const existingMats = db.prepare('SELECT id, name FROM materials').all()
+    const existingMats = db.prepare('SELECT id, name, unit_cost FROM materials').all()
     const matNameToId = new Map()
+    const matById = new Map()
     for (const m of existingMats) {
       matNameToId.set(normalizeTextForBom(m.name), m.id)
+      matById.set(m.id, m)
     }
 
     if (Array.isArray(payload.materials)) {
@@ -3679,41 +3720,95 @@ export function importMaterialsAndRecipesPayload(db, payload) {
           yield_qty, deduction_mode, current_stock, min_stock, unit_cost, active, note
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)
       `)
+      const checkImportHist = db.prepare('SELECT 1 FROM import_voucher_items WHERE material_id = ? LIMIT 1')
+      const delSubRecipe = db.prepare('DELETE FROM material_recipe_items WHERE parent_material_id = ?')
+      const updMat = db.prepare(`
+        UPDATE materials
+        SET code = ?, name = ?, item_type = ?, unit = ?, purchase_unit = ?, conversion_factor = ?,
+            yield_qty = ?, deduction_mode = ?, min_stock = ?, unit_cost = ?, active = ?, note = ?,
+            updated_at = datetime('now', 'localtime')
+        WHERE id = ?
+      `)
+
       for (const m of payload.materials) {
         if (!m?.name) continue
         const norm = normalizeTextForBom(m.name)
+        const nextType = m.item_type === 'SEMI_FINISHED' ? 'SEMI_FINISHED' : 'RAW'
+        const nextUnit = m.unit || 'ml'
+        const nextPurchaseUnit = m.purchase_unit || nextUnit
+        const nextConv = Number(m.conversion_factor) || 1
+        const nextYield = Number(m.yield_qty) || 1
+        const nextDedMode = m.deduction_mode === 'BATCH_STOCK' ? 'BATCH_STOCK' : 'EXPLODE_ON_SALE'
+        const nextMinStock = Number(m.min_stock) || 0
+        const nextUnitCost = Number(m.unit_cost) || 0
+        const nextActive = m.active === 0 || m.active === false ? 0 : 1
+        const nextNote = m.note || null
+
         if (!matNameToId.has(norm)) {
           const id = crypto.randomUUID()
           insMat.run(
             id,
             m.code || null,
             String(m.name).trim(),
-            m.item_type === 'SEMI_FINISHED' ? 'SEMI_FINISHED' : 'RAW',
-            m.unit || 'ml',
-            m.purchase_unit || m.unit || 'ml',
-            Number(m.conversion_factor) || 1,
-            Number(m.yield_qty) || 1,
-            m.deduction_mode === 'BATCH_STOCK' ? 'BATCH_STOCK' : 'EXPLODE_ON_SALE',
-            Number(m.min_stock) || 0,
-            Number(m.unit_cost) || 0,
-            m.active === 0 || m.active === false ? 0 : 1,
-            m.note || null
+            nextType,
+            nextUnit,
+            nextPurchaseUnit,
+            nextConv,
+            nextYield,
+            nextDedMode,
+            nextMinStock,
+            nextUnitCost,
+            nextActive,
+            nextNote
           )
           matNameToId.set(norm, id)
           addedMaterials++
+        } else if (syncExisting) {
+          const existingId = matNameToId.get(norm)
+          const existingRow = matById.get(existingId)
+          if (nextType === 'RAW') {
+            delSubRecipe.run(existingId)
+          }
+          const hasImport = Boolean(checkImportHist.get(existingId))
+          const effectiveCost =
+            hasImport && Number(existingRow?.unit_cost) > 0
+              ? Number(existingRow.unit_cost)
+              : nextUnitCost
+
+          updMat.run(
+            m.code || null,
+            String(m.name).trim(),
+            nextType,
+            nextUnit,
+            nextPurchaseUnit,
+            nextConv,
+            nextYield,
+            nextDedMode,
+            nextMinStock,
+            effectiveCost,
+            nextActive,
+            nextNote,
+            existingId
+          )
+          updatedMaterials++
         }
       }
     }
 
-    // 4. Material recipes (semi-finished) - chỉ thêm nếu nguyên liệu cha chưa có công thức
+    // 4. Material recipes (semi-finished)
     if (Array.isArray(payload.material_recipes)) {
       const checkMri = db.prepare('SELECT count(*) as c FROM material_recipe_items WHERE parent_material_id = ?')
+      const delMri = db.prepare('DELETE FROM material_recipe_items WHERE parent_material_id = ?')
       const insMri = db.prepare('INSERT OR IGNORE INTO material_recipe_items (id, parent_material_id, ingredient_material_id, quantity, note) VALUES (?, ?, ?, ?, ?)')
       for (const mr of payload.material_recipes) {
         const parentId = matNameToId.get(normalizeTextForBom(mr.parent_name))
         if (!parentId || !Array.isArray(mr.items)) continue
-        const existing = checkMri.get(parentId)
-        if (existing && existing.c > 0) continue
+        if (syncExisting) {
+          delMri.run(parentId)
+        } else {
+          const existing = checkMri.get(parentId)
+          if (existing && existing.c > 0) continue
+        }
         let anyInserted = false
         for (const item of mr.items) {
           const ingId = matNameToId.get(normalizeTextForBom(item.ingredient_name))
@@ -3725,7 +3820,7 @@ export function importMaterialsAndRecipesPayload(db, payload) {
       }
     }
 
-    // 5. Product recipes (match product by normalized name) - chỉ thêm nếu món chưa có công thức
+    // 5. Product recipes (match product by normalized name)
     const allProducts = db.prepare('SELECT id, name FROM products').all()
     const prodNameToId = new Map()
     for (const p of allProducts) {
@@ -3734,12 +3829,17 @@ export function importMaterialsAndRecipesPayload(db, payload) {
 
     if (Array.isArray(payload.product_recipes)) {
       const checkPr = db.prepare('SELECT count(*) as c FROM product_recipes WHERE product_id = ?')
+      const delPr = db.prepare('DELETE FROM product_recipes WHERE product_id = ?')
       const insPr = db.prepare('INSERT OR IGNORE INTO product_recipes (id, product_id, material_id, quantity, note) VALUES (?, ?, ?, ?, ?)')
       for (const pr of payload.product_recipes) {
         const prodId = prodNameToId.get(normalizeTextForBom(pr.product_name))
         if (!prodId || !Array.isArray(pr.items)) continue
-        const existing = checkPr.get(prodId)
-        if (existing && existing.c > 0) continue
+        if (syncExisting) {
+          delPr.run(prodId)
+        } else {
+          const existing = checkPr.get(prodId)
+          if (existing && existing.c > 0) continue
+        }
         let anyInserted = false
         for (const item of pr.items) {
           const matId = matNameToId.get(normalizeTextForBom(item.material_name))
@@ -3754,12 +3854,17 @@ export function importMaterialsAndRecipesPayload(db, payload) {
     // 6. Product variant recipes
     if (Array.isArray(payload.product_variant_recipes)) {
       const checkPvr = db.prepare('SELECT count(*) as c FROM product_variant_recipes WHERE product_id = ? AND variant_keyword = ?')
+      const delPvr = db.prepare('DELETE FROM product_variant_recipes WHERE product_id = ? AND variant_keyword = ?')
       const insPvr = db.prepare('INSERT OR IGNORE INTO product_variant_recipes (id, product_id, variant_keyword, material_id, quantity, note) VALUES (?, ?, ?, ?, ?, ?)')
       for (const pvr of payload.product_variant_recipes) {
         const prodId = prodNameToId.get(normalizeTextForBom(pvr.product_name))
         if (!prodId || !pvr.variant_keyword || !Array.isArray(pvr.items)) continue
-        const existing = checkPvr.get(prodId, pvr.variant_keyword)
-        if (existing && existing.c > 0) continue
+        if (syncExisting) {
+          delPvr.run(prodId, pvr.variant_keyword)
+        } else {
+          const existing = checkPvr.get(prodId, pvr.variant_keyword)
+          if (existing && existing.c > 0) continue
+        }
         for (const item of pvr.items) {
           const matId = matNameToId.get(normalizeTextForBom(item.material_name))
           if (!matId) continue
@@ -3771,11 +3876,18 @@ export function importMaterialsAndRecipesPayload(db, payload) {
     // 7. POS modifier rules
     if (Array.isArray(payload.pos_modifier_rules)) {
       const checkMod = db.prepare('SELECT id FROM pos_modifier_rules WHERE LOWER(keyword) = LOWER(?) AND material_id = ?')
+      const updMod = db.prepare('UPDATE pos_modifier_rules SET delta_qty = ?, active = ?, note = ? WHERE id = ?')
       const insMod = db.prepare('INSERT INTO pos_modifier_rules (id, keyword, material_id, delta_qty, active, note) VALUES (?, ?, ?, ?, ?, ?)')
       for (const rule of payload.pos_modifier_rules) {
         const matId = matNameToId.get(normalizeTextForBom(rule.material_name))
         if (!matId || !rule.keyword) continue
-        if (checkMod.get(rule.keyword, matId)) continue
+        const existingMod = checkMod.get(rule.keyword, matId)
+        if (existingMod) {
+          if (syncExisting) {
+            updMod.run(Number(rule.delta_qty) || 0, rule.active === false ? 0 : 1, rule.note || null, existingMod.id)
+          }
+          continue
+        }
         insMod.run(crypto.randomUUID(), rule.keyword, matId, Number(rule.delta_qty) || 0, rule.active === false ? 0 : 1, rule.note || null)
       }
     }
@@ -3783,6 +3895,7 @@ export function importMaterialsAndRecipesPayload(db, payload) {
     return {
       success: true,
       addedMaterials,
+      updatedMaterials,
       addedMaterialRecipes,
       addedProductRecipes,
     }

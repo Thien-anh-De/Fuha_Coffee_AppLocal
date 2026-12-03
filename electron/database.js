@@ -63,7 +63,7 @@ function seedBundledRecipes(db) {
     if (prev && prev.value === hash) return
 
     const payload = JSON.parse(raw)
-    importMaterialsAndRecipesPayload(db, payload)
+    importMaterialsAndRecipesPayload(db, payload, { syncExisting: true })
     db.prepare(`
       INSERT INTO settings (key, value, updated_at)
       VALUES ('default_recipes_json_hash', ?, datetime('now', 'localtime'))

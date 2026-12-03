@@ -5,7 +5,7 @@ import { LoadingSpinner, Modal } from '@/components/ui'
 import { computeDatePreset, formatCurrency, formatDateTime, type ReportTimePreset } from '@/utils/helpers'
 import { exportReportToCsv, exportToPdf } from '@/utils/exportReport'
 import { formatQty } from './materialFormatters'
-import type { Material, MaterialConsumptionSummary, WastageReason } from '@/types'
+import type { Material, MaterialConsumptionSummary, WastageReason, ProductRecipeSummary } from '@/types'
 import {
   FileSpreadsheet,
   FileText,
@@ -46,9 +46,13 @@ export function MaterialsSummaryTab({
 
   // Modal ghi nhận hao hụt thêm (pha hỏng, đổ bỏ...)
   const [showWasteModal, setShowWasteModal] = useState(false)
+  const [wasteMode, setWasteMode] = useState<'RECIPE' | 'MATERIAL'>('RECIPE')
   const [materials, setMaterials] = useState<Material[]>([])
+  const [recipeProducts, setRecipeProducts] = useState<ProductRecipeSummary[]>([])
   const [reasons, setReasons] = useState<WastageReason[]>([])
   const [wasteMatId, setWasteMatId] = useState('')
+  const [wasteProdId, setWasteProdId] = useState('')
+  const [wasteSize, setWasteSize] = useState<'M' | 'L'>('M')
   const [wasteQty, setWasteQty] = useState('')
   const [wasteReasonId, setWasteReasonId] = useState('')
   const [wasteNote, setWasteNote] = useState('')
@@ -203,18 +207,24 @@ export function MaterialsSummaryTab({
 
   const openWasteModal = async () => {
     try {
-      const [mats, rList] = await Promise.all([
+      const [mats, rList, prodsSum] = await Promise.all([
         materialService.getAll(false),
         materialService.getWastageReasons(),
+        materialService.getAllProductRecipesSummary().catch(() => []),
       ])
-      if (mats.length === 0) {
+      const configuredProds = prodsSum.filter((p) => p.ingredients.length > 0)
+      if (mats.length === 0 && configuredProds.length === 0) {
         onError('Chưa có nguyên liệu nào. Hãy thêm nguyên liệu ở tab "Nguyên liệu & Công thức" trước.')
         return
       }
       setMaterials(mats)
+      setRecipeProducts(configuredProds)
       setReasons(rList)
-      setWasteMatId(mats[0].id)
-      setWasteQty('')
+      setWasteMode(configuredProds.length > 0 ? 'RECIPE' : 'MATERIAL')
+      setWasteMatId(mats[0]?.id || '')
+      setWasteProdId(configuredProds[0]?.product_id || '')
+      setWasteSize('M')
+      setWasteQty('1')
       setWasteReasonId(rList[0]?.id || '')
       setWasteNote('')
       setShowWasteModal(true)
@@ -225,19 +235,55 @@ export function MaterialsSummaryTab({
 
   const handleSaveWaste = async () => {
     const qty = Number(wasteQty)
-    if (!wasteMatId || !Number.isFinite(qty) || qty <= 0) {
+    if (!Number.isFinite(qty) || qty <= 0) {
       onError('Vui lòng nhập số lượng hao hụt lớn hơn 0')
       return
     }
     try {
-      await materialService.createWastageLog({
-        material_id: wasteMatId,
-        quantity: qty,
-        reason_id: wasteReasonId || undefined,
-        note: wasteNote.trim() || undefined,
-        user_id: user?.id,
-      })
-      onSuccess('Đã ghi nhận hao hụt thêm')
+      if (wasteMode === 'RECIPE') {
+        const prod = recipeProducts.find((p) => p.product_id === wasteProdId)
+        if (!prod) {
+          onError('Vui lòng chọn món đã cài công thức')
+          return
+        }
+        const sim = await materialService.simulate([
+          {
+            product_id: prod.product_id,
+            product_name: prod.product_name,
+            quantity: qty,
+            note: wasteSize === 'L' ? 'Size L' : undefined,
+          },
+        ])
+        if (!sim.stockDeductions || sim.stockDeductions.length === 0) {
+          onError(`Món "${prod.product_name}" chưa có nguyên liệu quy đổi để trừ kho`)
+          return
+        }
+        const noteText = `Theo công thức: ${prod.product_name} (Size ${wasteSize}) x ${qty}${wasteNote.trim() ? ' — ' + wasteNote.trim() : ''}`
+        for (const rm of sim.stockDeductions) {
+          if (rm.quantity <= 0) continue
+          await materialService.createWastageLog({
+            material_id: rm.material_id,
+            quantity: rm.quantity,
+            reason_id: wasteReasonId || undefined,
+            note: noteText,
+            user_id: user?.id,
+          })
+        }
+        onSuccess(`Đã ghi nhận hao hụt "${prod.product_name}" (Size ${wasteSize}) x ${qty} và trừ ${sim.stockDeductions.length} nguyên liệu theo công thức`)
+      } else {
+        if (!wasteMatId) {
+          onError('Vui lòng chọn nguyên liệu')
+          return
+        }
+        await materialService.createWastageLog({
+          material_id: wasteMatId,
+          quantity: qty,
+          reason_id: wasteReasonId || undefined,
+          note: wasteNote.trim() || undefined,
+          user_id: user?.id,
+        })
+        onSuccess('Đã ghi nhận hao hụt và trừ tồn kho')
+      }
       setShowWasteModal(false)
       onChanged()
       loadSummary()
@@ -674,22 +720,68 @@ export function MaterialsSummaryTab({
         </>
       ) : null}
 
-      {/* Modal ghi nhận hao hụt thêm (gọn nhẹ 3 ô) */}
+      {/* Modal ghi nhận hao hụt thêm (theo công thức món hoặc nguyên liệu rời) */}
       <Modal open={showWasteModal} onClose={() => setShowWasteModal(false)} title="Ghi nhận hao hụt thêm ngoài đơn">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
-          <div>
-            <label className="input-label">Nguyên liệu hoặc Thành phẩm trung gian bị hao hụt</label>
-            <select className="select" value={wasteMatId} onChange={(e) => setWasteMatId(e.target.value)}>
-              {materials.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} ({m.unit})
-                </option>
-              ))}
-            </select>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.45rem', background: '#f1f5f9', padding: '0.25rem', borderRadius: 'var(--radius-md)' }}>
+            <button
+              type="button"
+              className={`btn btn-sm ${wasteMode === 'RECIPE' ? 'btn-primary' : 'btn-ghost'}`}
+              onClick={() => {
+                setWasteMode('RECIPE')
+                if (!wasteQty) setWasteQty('1')
+              }}
+              disabled={recipeProducts.length === 0}
+            >
+              Theo công thức món
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm ${wasteMode === 'MATERIAL' ? 'btn-primary' : 'btn-ghost'}`}
+              onClick={() => setWasteMode('MATERIAL')}
+            >
+              Theo nguyên liệu rời
+            </button>
           </div>
+
+          {wasteMode === 'RECIPE' ? (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: '0.75rem' }}>
+              <div>
+                <label className="input-label">Chọn món bị pha hỏng / đổ bỏ</label>
+                <select className="select" value={wasteProdId} onChange={(e) => setWasteProdId(e.target.value)}>
+                  {recipeProducts.map((p) => (
+                    <option key={p.product_id} value={p.product_id}>
+                      {p.product_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="input-label">Size</label>
+                <select className="select" value={wasteSize} onChange={(e) => setWasteSize(e.target.value as 'M' | 'L')}>
+                  <option value="M">Size M</option>
+                  <option value="L">Size L</option>
+                </select>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <label className="input-label">Nguyên liệu hoặc Thành phẩm trung gian bị hao hụt</label>
+              <select className="select" value={wasteMatId} onChange={(e) => setWasteMatId(e.target.value)}>
+                {materials.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} ({m.unit})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
             <div>
-              <label className="input-label">Số lượng ({selectedWasteMat?.unit || ''})</label>
+              <label className="input-label">
+                {wasteMode === 'RECIPE' ? 'Số ly / phần hỏng' : `Số lượng (${selectedWasteMat?.unit || ''})`}
+              </label>
               <input
                 type="number"
                 step="any"
@@ -697,7 +789,7 @@ export function MaterialsSummaryTab({
                 className="input"
                 value={wasteQty}
                 onChange={(e) => setWasteQty(e.target.value)}
-                placeholder="VD: 50"
+                placeholder={wasteMode === 'RECIPE' ? 'VD: 1' : 'VD: 50'}
                 autoFocus
               />
             </div>

@@ -10,7 +10,6 @@ interface Props {
   materials: Material[]
   units: MeasurementUnit[]
   canManage?: boolean
-  onQuickImport: (materialId: string) => void
   onChanged: () => void
   onSuccess: (msg: string) => void
   onError: (msg: string) => void
@@ -20,7 +19,6 @@ export function InventoryStockTab({
   materials,
   units,
   canManage = true,
-  onQuickImport,
   onChanged,
   onSuccess,
   onError,
@@ -28,6 +26,8 @@ export function InventoryStockTab({
   const [search, setSearch] = useState('')
   const [onlyLowStock, setOnlyLowStock] = useState(false)
   const [editingMat, setEditingMat] = useState<Material | null>(null)
+  const [editCurrentStock, setEditCurrentStock] = useState('0')
+  const [editStockUsePurchase, setEditStockUsePurchase] = useState(true)
   const [editMinStock, setEditMinStock] = useState('0')
   const [editPurchaseUnit, setEditPurchaseUnit] = useState('')
   const [editConvFactor, setEditConvFactor] = useState('1')
@@ -58,23 +58,39 @@ export function InventoryStockTab({
   }, [rawMaterials, search, onlyLowStock])
 
   const openConfigModal = (m: Material) => {
+    const factor = m.conversion_factor > 0 ? m.conversion_factor : 1
+    const hasConv = Boolean(m.purchase_unit && factor !== 1)
     setEditingMat(m)
+    setEditStockUsePurchase(hasConv)
+    setEditCurrentStock(
+      String(hasConv ? Math.round(((m.current_stock ?? 0) / factor) * 10000) / 10000 : (m.current_stock ?? 0))
+    )
     setEditMinStock(String(m.min_stock || 0))
     setEditPurchaseUnit(m.purchase_unit || m.unit)
-    setEditConvFactor(String(m.conversion_factor || 1))
+    setEditConvFactor(String(factor))
     setEditUnitCost(String(m.unit_cost || 0))
   }
 
   const handleSaveConfig = async () => {
     if (!editingMat) return
+    const rawStock = Number(editCurrentStock)
+    if (!Number.isFinite(rawStock)) {
+      onError('Số lượng tồn kho không hợp lệ')
+      return
+    }
+    const factor = Math.max(0.0001, Number(editConvFactor) || 1)
+    const nextStock = editStockUsePurchase
+      ? Math.round(rawStock * factor * 10000) / 10000
+      : Math.round(rawStock * 10000) / 10000
     try {
       await materialService.update(editingMat.id, {
+        current_stock: nextStock,
         min_stock: Math.max(0, Number(editMinStock) || 0),
         purchase_unit: editPurchaseUnit.trim() || editingMat.unit,
-        conversion_factor: Math.max(0.0001, Number(editConvFactor) || 1),
+        conversion_factor: factor,
         unit_cost: Math.max(0, Number(editUnitCost) || 0),
       })
-      onSuccess(`Đã cập nhật cấu hình tồn kho "${editingMat.name}"`)
+      onSuccess(`Đã cập nhật tồn kho "${editingMat.name}"`)
       setEditingMat(null)
       onChanged()
     } catch (err: unknown) {
@@ -186,8 +202,10 @@ export function InventoryStockTab({
                   const isNegative = m.current_stock < 0
                   const isZero = m.current_stock === 0
                   const isLow = m.min_stock > 0 && m.current_stock <= m.min_stock
-                  const hasConv = Boolean(m.purchase_unit && m.conversion_factor > 1)
-                  const stockInPurchase = hasConv ? m.current_stock / m.conversion_factor : null
+                  const factor = m.conversion_factor > 0 ? m.conversion_factor : 1
+                  const pUnit = m.purchase_unit || m.unit
+                  const hasConv = Boolean(m.purchase_unit && factor !== 1)
+                  const stockInPurchase = hasConv ? m.current_stock / factor : m.current_stock
                   const stockValue = Math.max(0, m.current_stock) * (m.unit_cost || 0)
 
                   return (
@@ -208,45 +226,45 @@ export function InventoryStockTab({
                             color: isNegative || isZero ? 'var(--color-danger)' : isLow ? '#d97706' : '#15803d',
                           }}
                         >
-                          {formatQty(m.current_stock)} {m.unit}
+                          {formatQty(stockInPurchase)} {pUnit}
                         </div>
-                        {stockInPurchase !== null && (
+                        {hasConv && (
                           <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
-                            (≈ {formatQty(stockInPurchase)} {m.purchase_unit})
+                            ({formatQty(m.current_stock)} {m.unit})
                           </div>
                         )}
                       </td>
                       <td style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
-                        {hasConv ? `1 ${m.purchase_unit} = ${formatQty(m.conversion_factor)} ${m.unit}` : `1 ${m.unit}`}
+                        {hasConv ? `1 ${pUnit} = ${formatQty(factor)} ${m.unit}` : `1 ${m.unit}`}
                       </td>
                       <td style={{ textAlign: 'right', fontSize: '0.84rem', color: 'var(--color-text-secondary)' }}>
                         {m.min_stock > 0 ? `${formatQty(m.min_stock)} ${m.unit}` : '—'}
                       </td>
                       <td style={{ textAlign: 'right', fontSize: '0.84rem' }}>
-                        {m.unit_cost > 0 ? `${formatCurrency(m.unit_cost)}/${m.unit}` : '—'}
+                        {m.unit_cost > 0 ? (
+                          <div>
+                            <div style={{ fontWeight: 600 }}>{formatCurrency(Math.round(m.unit_cost * factor))}/{pUnit}</div>
+                            {hasConv && (
+                              <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>
+                                ({formatCurrency(m.unit_cost)}/{m.unit})
+                              </div>
+                            )}
+                          </div>
+                        ) : '—'}
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: 600 }}>
                         {stockValue > 0 ? formatCurrency(Math.round(stockValue)) : '—'}
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         {canManage ? (
-                          <div style={{ display: 'inline-flex', gap: '0.35rem' }}>
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              onClick={() => openConfigModal(m)}
-                              title="Cài đặt định mức tối thiểu & đơn vị quy đổi"
-                            >
-                              <Settings2 size={13} />
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-sm"
-                              onClick={() => onQuickImport(m.id)}
-                            >
-                              + Nhập
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => openConfigModal(m)}
+                            title="Chỉnh sửa tồn kho, định mức & quy đổi"
+                          >
+                            <Settings2 size={13} /> Sửa tồn
+                          </button>
                         ) : (
                           <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>—</span>
                         )}
@@ -260,14 +278,55 @@ export function InventoryStockTab({
         </div>
       </div>
 
-      {/* Modal Cấu hình quy đổi & cảnh báo */}
+      {/* Modal Chỉnh sửa tồn kho & cấu hình */}
       <Modal
         open={Boolean(editingMat)}
         onClose={() => setEditingMat(null)}
-        title={editingMat ? `Cấu hình kho: ${editingMat.name}` : ''}
+        title={editingMat ? `Chỉnh sửa tồn kho: ${editingMat.name}` : ''}
       >
         {editingMat && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
+            <div style={{ padding: '0.75rem', background: '#fdf8f0', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-coffee-300)' }}>
+              <label className="input-label" style={{ color: 'var(--color-coffee-800)', fontWeight: 700 }}>
+                Số lượng tồn kho hiện tại ({editStockUsePurchase ? (editPurchaseUnit || editingMat.unit) : editingMat.unit})
+              </label>
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <input
+                  type="number"
+                  step="any"
+                  className="input"
+                  value={editCurrentStock}
+                  onChange={(e) => setEditCurrentStock(e.target.value)}
+                  style={{ fontWeight: 800, fontSize: '1.05rem', flex: 1 }}
+                  autoFocus
+                />
+                {(Number(editConvFactor) || 1) !== 1 && (
+                  <select
+                    className="select"
+                    value={editStockUsePurchase ? 'PURCHASE' : 'BASE'}
+                    onChange={(e) => {
+                      const toPurchase = e.target.value === 'PURCHASE'
+                      const f = Math.max(0.0001, Number(editConvFactor) || 1)
+                      const cur = Number(editCurrentStock) || 0
+                      setEditStockUsePurchase(toPurchase)
+                      setEditCurrentStock(
+                        String(toPurchase ? Math.round((cur / f) * 10000) / 10000 : Math.round(cur * f * 10000) / 10000)
+                      )
+                    }}
+                    style={{ width: 'auto', fontWeight: 600 }}
+                  >
+                    <option value="PURCHASE">{editPurchaseUnit || editingMat.unit} (ĐV nhập)</option>
+                    <option value="BASE">{editingMat.unit} (ĐV pha chế)</option>
+                  </select>
+                )}
+              </div>
+              {editStockUsePurchase && (Number(editConvFactor) || 1) !== 1 && (
+                <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '0.35rem' }}>
+                  Quy đổi pha chế: <strong>{formatQty((Number(editCurrentStock) || 0) * (Number(editConvFactor) || 1))} {editingMat.unit}</strong>
+                </div>
+              )}
+            </div>
+
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
               <div>
                 <label className="input-label">Đơn vị khi nhập hàng</label>

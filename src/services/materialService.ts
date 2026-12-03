@@ -223,6 +223,7 @@ export const materialService = {
 
   async createShiftUsageVoucher(payload: {
     user_id?: string
+    staff_name?: string
     usage_date?: string
     note?: string
     items: { material_id: string; used_qty: number; use_purchase_unit?: boolean; note?: string }[]
@@ -234,6 +235,7 @@ export const materialService = {
     voucherId: string,
     payload: {
       user_id?: string
+      staff_name?: string
       usage_date?: string
       note?: string
       items: { material_id: string; used_qty: number; use_purchase_unit?: boolean; note?: string }[]

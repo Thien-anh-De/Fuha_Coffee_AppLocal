@@ -44,7 +44,7 @@ export function InventoryCatalogTab({
   const unitNames = useMemo(
     () =>
       Array.from(
-        new Set(['g', 'ml', 'kg', 'lít', 'gói', 'hộp', 'lon', 'chai', 'túi', 'cái', 'viên', ...units.map((u) => u.name)])
+        new Set(['g', 'gram', 'ml', 'kg', 'lít', 'thùng', 'gói', 'hộp', 'lon', 'chai', 'túi', 'tép', 'cái', 'viên', 'cuộn', 'cây', 'bịch', ...units.map((u) => u.name)])
       ),
     [units]
   )

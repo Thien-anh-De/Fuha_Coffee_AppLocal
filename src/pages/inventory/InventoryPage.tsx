@@ -16,9 +16,10 @@ type InventoryTab = 'import' | 'stock' | 'shift_usage' | 'catalog' | 'ledger'
 export default function InventoryPage() {
   const { hasRole } = useAuth()
   const isManager = hasRole('OWNER', 'MANAGER')
+  const canImport = hasRole('OWNER', 'MANAGER', 'CASHIER')
 
   const { toasts, success, error: toastError, removeToast } = useToast()
-  const [activeTab, setActiveTab] = useState<InventoryTab>(isManager ? 'import' : 'shift_usage')
+  const [activeTab, setActiveTab] = useState<InventoryTab>(canImport ? 'import' : 'stock')
   const [loading, setLoading] = useState(true)
   const [refreshTrigger, setRefreshTrigger] = useState(0)
   const [materials, setMaterials] = useState<Material[]>([])
@@ -49,9 +50,9 @@ export default function InventoryPage() {
   }, [])
 
   const visibleTabs = [
-    ...(isManager ? [{ id: 'import' as InventoryTab, label: '1. Nhập hàng (Phiếu)', icon: FilePlus2 }] : []),
-    { id: 'stock' as InventoryTab, label: isManager ? '2. Tồn kho hiện tại' : '1. Tồn kho hiện tại', icon: Boxes },
-    { id: 'shift_usage' as InventoryTab, label: isManager ? '3. Xuất cuối ca (Phiếu)' : '2. Xuất cuối ca (Phiếu)', icon: ClipboardMinus },
+    ...(canImport ? [{ id: 'import' as InventoryTab, label: '1. Nhập hàng (Phiếu)', icon: FilePlus2 }] : []),
+    { id: 'stock' as InventoryTab, label: canImport ? '2. Tồn kho hiện tại' : '1. Tồn kho hiện tại', icon: Boxes },
+    { id: 'shift_usage' as InventoryTab, label: canImport ? '3. Chốt đồ bóc theo ca' : '2. Chốt đồ bóc theo ca', icon: ClipboardMinus },
     ...(isManager ? [{ id: 'catalog' as InventoryTab, label: '4. Danh mục NVL & Quy đổi', icon: ArrowRightLeft }] : []),
     ...(isManager ? [{ id: 'ledger' as InventoryTab, label: '5. Xuất - Nhập - Tồn', icon: History }] : []),
   ]
@@ -92,7 +93,7 @@ export default function InventoryPage() {
         </div>
       ) : (
         <>
-          {activeTab === 'import' && isManager && (
+          {activeTab === 'import' && canImport && (
             <InventoryImportTab
               materials={materials}
               units={units}
@@ -110,11 +111,6 @@ export default function InventoryPage() {
               materials={materials}
               units={units}
               canManage={isManager}
-              onQuickImport={(matId) => {
-                if (!isManager) return
-                setPreselectedMatId(matId)
-                setActiveTab('import')
-              }}
               onChanged={triggerRefresh}
               onSuccess={success}
               onError={toastError}

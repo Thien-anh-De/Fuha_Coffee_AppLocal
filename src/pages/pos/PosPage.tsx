@@ -49,6 +49,14 @@ const SUGAR_OPTIONS = [
   'Không đường',
 ]
 
+const MILK_TEA_SWEET_OPTIONS = [
+  '100% Ngọt (chuẩn)',
+  '70% Ngọt',
+  '50% Ngọt',
+  '30% Ngọt',
+  'Không thêm ngọt',
+]
+
 const MILK_OPTIONS = [
   '100% Sữa đặc (chuẩn)',
   '70% Sữa đặc',
@@ -262,13 +270,19 @@ export default function PosPage() {
     return !name.includes('vặt') && !name.includes('nhanh') && !name.includes('topping')
   }
 
-  // Kiểm tra công thức món để hiển thị dòng Đường / Sữa đặc tương ứng
+  // Kiểm tra công thức món & danh mục để hiển thị dòng Đường / Giảm ngọt / Sữa đặc tương ứng
   const getProductSweetenerConfig = (productId?: string) => {
+    const prod = products.find((p) => p.id === productId)
+    const cat = categories.find((c) => c.id === prod?.category_id)
+    const isMilkTea =
+      removeVietnameseTones(cat?.name || '').includes('tra sua') ||
+      removeVietnameseTones(prod?.name || '').includes('tra sua')
+
     const rec = productRecipes.find((r) => r.product_id === productId)
     if (!rec || rec.ingredients.length === 0) {
-      return { showSugar: true, showMilk: false }
+      return { showSugar: true, showMilk: false, isMilkTea }
     }
-    let hasSugar = false
+    let hasSugar = isMilkTea
     let hasMilk = false
     for (const ing of rec.ingredients) {
       const nameNoTone = removeVietnameseTones(ing.material_name || '')
@@ -279,7 +293,7 @@ export default function PosPage() {
         hasSugar = true
       }
     }
-    return { showSugar: hasSugar, showMilk: hasMilk }
+    return { showSugar: hasSugar, showMilk: hasMilk, isMilkTea }
   }
 
   // Build clean note text
@@ -310,7 +324,7 @@ export default function PosPage() {
       if (ice && !ice.startsWith('100% Đá')) {
         parts.push(ice)
       }
-      if (showSugar && sugar && !sugar.startsWith('100% Đường')) {
+      if (showSugar && sugar && !sugar.startsWith('100% ')) {
         parts.push(sugar)
       }
       if (showMilk && milk && !milk.startsWith('100% Sữa đặc')) {
@@ -339,10 +353,12 @@ export default function PosPage() {
     setEditUnitPrice(item.unit_price)
     setEditQuantity(item.quantity)
 
+    const { isMilkTea } = getProductSweetenerConfig(item.product_id)
     const note = item.note || ''
     const hasSizeL = /\bsize\s*l\b/i.test(note)
     const foundIce = ICE_OPTIONS.find((o) => note.includes(o)) || '100% Đá (chuẩn)'
-    const foundSugar = SUGAR_OPTIONS.find((o) => note.includes(o)) || '100% Đường (chuẩn)'
+    const sweetOpts = isMilkTea ? MILK_TEA_SWEET_OPTIONS : SUGAR_OPTIONS
+    const foundSugar = sweetOpts.find((o) => note.includes(o)) || (isMilkTea ? '100% Ngọt (chuẩn)' : '100% Đường (chuẩn)')
     const foundMilk = MILK_OPTIONS.find((o) => note.includes(o)) || '100% Sữa đặc (chuẩn)'
     const foundExtras = EXTRA_OPTIONS.filter((e) => note.includes(e))
     const foundToppings: SelectedToppingItem[] = availableToppings
@@ -360,6 +376,7 @@ export default function PosPage() {
     cleaned = cleaned.replace(/\+?\s*size\s*l\s*(\(\+[^)]+\))?/gi, '')
     ICE_OPTIONS.forEach((o) => { cleaned = cleaned.replace(o, '') })
     SUGAR_OPTIONS.forEach((o) => { cleaned = cleaned.replace(o, '') })
+    MILK_TEA_SWEET_OPTIONS.forEach((o) => { cleaned = cleaned.replace(o, '') })
     MILK_OPTIONS.forEach((o) => { cleaned = cleaned.replace(o, '') })
     EXTRA_OPTIONS.forEach((o) => { cleaned = cleaned.replace(o, '') })
     availableToppings.forEach((t) => {
@@ -2247,7 +2264,7 @@ export default function PosPage() {
               const prod = products.find((p) => p.id === editingOrderItem.product_id)
               const isDrink = isDrinkCategory(prod?.category_id)
               if (!isDrink) return null
-              const { showSugar, showMilk } = getProductSweetenerConfig(editingOrderItem.product_id)
+              const { showSugar, showMilk, isMilkTea } = getProductSweetenerConfig(editingOrderItem.product_id)
               return (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', paddingTop: '0.15rem' }}>
                   {/* Mức đá */}
@@ -2284,14 +2301,14 @@ export default function PosPage() {
                     </div>
                   </div>
 
-                  {/* Mức đường (hiển thị nếu món có đường trong công thức hoặc chưa cài công thức) */}
+                  {/* Mức đường / Giảm ngọt (hiển thị cho Trà sữa hoặc món có đường/siro trong công thức) */}
                   {showSugar && (
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
                       <span style={{ fontSize: '0.9rem', fontWeight: 700, minWidth: '72px', whiteSpace: 'nowrap', color: 'var(--color-text-secondary)', marginTop: '6px' }}>
-                        Đường:
+                        {isMilkTea ? 'Giảm ngọt:' : 'Đường:'}
                       </span>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem', flex: 1 }}>
-                        {SUGAR_OPTIONS.map((sugar) => {
+                        {(isMilkTea ? MILK_TEA_SWEET_OPTIONS : SUGAR_OPTIONS).map((sugar) => {
                           const isSelected = selectedSugar === sugar
                           return (
                             <button
