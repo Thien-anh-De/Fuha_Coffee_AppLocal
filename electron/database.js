@@ -49,8 +49,108 @@ export function initDatabase(customPath) {
   seedInitialData(dbInstance)
   seedMaterialDefaults(dbInstance)
   seedBundledRecipes(dbInstance)
+  seedBundledInitialStock(dbInstance)
 
   return dbInstance
+}
+
+function seedBundledInitialStock(db) {
+  try {
+    const stockPath = path.resolve(import.meta.dirname, 'default-initial-stock.json')
+    if (!fs.existsSync(stockPath)) return
+    const raw = fs.readFileSync(stockPath, 'utf-8')
+    const hash = crypto.createHash('sha256').update(raw).digest('hex')
+    const prev = db.prepare("SELECT value FROM settings WHERE key = 'default_initial_stock_hash'").get()
+    if (prev && prev.value === hash) return
+
+    const payload = JSON.parse(raw)
+    const items = Array.isArray(payload?.items) ? payload.items : []
+    const stockDate = /^\d{4}-\d{2}-\d{2}$/.test(String(payload?.stocktake_date || ''))
+      ? `${payload.stocktake_date} 23:59:00`
+      : null
+
+    runInTransaction(db, () => {
+      const findMat = db.prepare("SELECT id, name, unit, purchase_unit, conversion_factor, current_stock, unit_cost FROM materials WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1")
+      const updMat = db.prepare("UPDATE materials SET current_stock = ?, updated_at = datetime('now', 'localtime') WHERE id = ?")
+      const insMov = db.prepare(`
+        INSERT INTO stock_movements (
+          id, material_id, material_name, unit, movement_type, qty_change,
+          balance_after, unit_cost, total_cost, reference_type, reference_id,
+          created_by, created_by_name, note, created_at
+        ) VALUES (?, ?, ?, ?, 'STOCKTAKE_ADJUST', ?, ?, ?, ?, 'bundled_stock_seed', 'seed-stock', NULL, 'Hệ thống', ?, COALESCE(?, datetime('now', 'localtime')))
+      `)
+
+      for (const it of items) {
+        if (!it?.material_name) continue
+        const mat = findMat.get(String(it.material_name).trim())
+        if (!mat) continue
+        const pQty = Number(it.purchase_qty)
+        if (!Number.isFinite(pQty) || pQty < 0) continue
+        const factor = Number(mat.conversion_factor) > 0 ? Number(mat.conversion_factor) : 1
+        const nextStock = Math.round(pQty * factor * 10000) / 10000
+        const oldStock = Math.round((Number(mat.current_stock) || 0) * 10000) / 10000
+        const diff = Math.round((nextStock - oldStock) * 10000) / 10000
+        if (diff === 0) continue
+
+        updMat.run(nextStock, mat.id)
+        const uCost = Number(mat.unit_cost) || 0
+        const unitLbl = it.unit_label || mat.purchase_unit || mat.unit
+        insMov.run(
+          'mov-' + crypto.randomUUID(),
+          mat.id,
+          mat.name,
+          mat.unit,
+          diff,
+          nextStock,
+          uCost,
+          Math.round(Math.abs(diff) * uCost),
+          `${payload?.title || 'Tồn kho đầu kỳ'}: ${pQty} ${unitLbl} (= ${nextStock} ${mat.unit})`,
+          stockDate
+        )
+      }
+
+      const vouchers = Array.isArray(payload?.import_vouchers) ? payload.import_vouchers : []
+      for (const v of vouchers) {
+        const vItems = Array.isArray(v?.items) ? v.items : []
+        const mappedItems = []
+        for (const vi of vItems) {
+          const mat = findMat.get(String(vi?.material_name || '').trim())
+          if (!mat) continue
+          const qty = Number(vi?.input_qty)
+          if (!Number.isFinite(qty) || qty <= 0) continue
+          const factor = Number(mat.conversion_factor) > 0 ? Number(mat.conversion_factor) : 1
+          const unitPrice = vi?.unit_price !== undefined
+            ? Number(vi.unit_price)
+            : Math.round((Number(mat.unit_cost) || 0) * factor)
+          mappedItems.push({
+            material_id: mat.id,
+            material_name: mat.name,
+            use_purchase_unit: vi?.use_purchase_unit !== false,
+            input_qty: qty,
+            unit_price: unitPrice,
+            total_cost: Math.round(qty * unitPrice),
+            note: vi?.note || undefined,
+          })
+        }
+        if (mappedItems.length > 0) {
+          dbService.createImportVoucher({
+            import_date: v.import_date,
+            note: v.note,
+            staff_name: 'Hệ thống',
+            items: mappedItems,
+          })
+        }
+      }
+
+      db.prepare(`
+        INSERT INTO settings (key, value, updated_at)
+        VALUES ('default_initial_stock_hash', ?, datetime('now', 'localtime'))
+        ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+      `).run(hash)
+    })
+  } catch (err) {
+    console.error('[FuHa Cafe POS] Seed bundled initial stock warning:', err)
+  }
 }
 
 function seedBundledRecipes(db) {

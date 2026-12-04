@@ -807,7 +807,12 @@ export function recordOrderMaterialConsumption(db, orderId, cashierId) {
     WHERE reference_type = 'order' AND reference_id = ? AND movement_type = 'SALE_DEDUCTION'
     LIMIT 1
   `).get(orderId)
-  if (alreadyDeducted) return { skipped: true }
+  const alreadyUsage = db.prepare(`
+    SELECT 1 FROM order_material_usages
+    WHERE order_id = ?
+    LIMIT 1
+  `).get(orderId)
+  if (alreadyDeducted || alreadyUsage) return { skipped: true }
 
   const items = db.prepare("SELECT * FROM order_items WHERE order_id = ?").all(orderId)
   if (!items || items.length === 0) return { skipped: true }
@@ -847,6 +852,12 @@ export function recordOrderMaterialConsumption(db, orderId, cashierId) {
       row.cost_amount,
       row.source_path
     )
+  }
+
+  const deductSetting = db.prepare("SELECT value FROM settings WHERE key = 'pos_deduct_stock_on_sale'").get()
+  const shouldDeductStock = !deductSetting || deductSetting.value !== '0'
+  if (!shouldDeductStock) {
+    return { success: true, stockDeductionSkipped: true }
   }
 
   const getMat = db.prepare("SELECT current_stock, unit_cost FROM materials WHERE id = ?")

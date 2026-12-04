@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { materialService } from '@/services/materialService'
+import { userService } from '@/services/userService'
 import { ToastContainer, LoadingSpinner } from '@/components/ui'
 import type { Material, MeasurementUnit } from '@/types'
 import { InventoryImportTab } from './InventoryImportTab'
@@ -25,21 +26,43 @@ export default function InventoryPage() {
   const [materials, setMaterials] = useState<Material[]>([])
   const [units, setUnits] = useState<MeasurementUnit[]>([])
   const [preselectedMatId, setPreselectedMatId] = useState<string | null>(null)
+  const [posDeductOnSale, setPosDeductOnSale] = useState<boolean>(true)
+  const [savingDeductMode, setSavingDeductMode] = useState<boolean>(false)
 
   const loadBase = useCallback(async () => {
     try {
-      const [mats, uList] = await Promise.all([
+      const [mats, uList, deductVal] = await Promise.all([
         materialService.getAll(true),
         materialService.getUnits(),
+        userService.getSetting('pos_deduct_stock_on_sale').catch(() => null),
       ])
       setMaterials(mats)
       setUnits(uList)
+      setPosDeductOnSale(deductVal !== '0')
     } catch {
       toastError('Không thể tải dữ liệu kho nguyên vật liệu')
     } finally {
       setLoading(false)
     }
   }, [toastError])
+
+  const handleChangeDeductMode = async (nextPosDeduct: boolean) => {
+    if (savingDeductMode || nextPosDeduct === posDeductOnSale) return
+    setSavingDeductMode(true)
+    try {
+      await userService.saveSetting('pos_deduct_stock_on_sale', nextPosDeduct ? '1' : '0')
+      setPosDeductOnSale(nextPosDeduct)
+      success(
+        nextPosDeduct
+          ? 'Đã bật: Tự động trừ tồn kho khi bán trên POS'
+          : 'Đã chuyển sang: Chỉ trừ tồn kho theo Phiếu chốt đồ bóc ca (POS chỉ ghi báo cáo công thức)'
+      )
+    } catch {
+      toastError('Không thể lưu chế độ trừ tồn kho')
+    } finally {
+      setSavingDeductMode(false)
+    }
+  }
 
   useEffect(() => {
     loadBase()
@@ -72,7 +95,7 @@ export default function InventoryPage() {
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.85rem', flexWrap: 'wrap' }}>
         {visibleTabs.map((tab) => (
           <button
             key={tab.id}
@@ -86,6 +109,48 @@ export default function InventoryPage() {
           </button>
         ))}
       </div>
+
+      {isManager && (
+        <div
+          className="glass-card"
+          style={{
+            padding: '0.65rem 1rem',
+            marginBottom: '1rem',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+            background: posDeductOnSale ? '#f8fafc' : '#fdf8f0',
+            border: `1px solid ${posDeductOnSale ? 'var(--color-border)' : 'var(--color-coffee-300)'}`,
+          }}
+        >
+          <div style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
+            <strong>Chế độ trừ tồn kho:</strong>{' '}
+            {posDeductOnSale
+              ? 'Trừ tự động khi bán trên POS (và trừ thêm nếu lập phiếu chốt ca).'
+              : 'Chỉ trừ theo Phiếu chốt đồ bóc ca (bán trên POS chỉ ghi báo cáo công thức & giá vốn, không trừ kho lần 2).'}
+          </div>
+          <div style={{ display: 'inline-flex', gap: '0.35rem', background: '#e2e8f0', padding: '0.2rem', borderRadius: 'var(--radius-md)' }}>
+            <button
+              type="button"
+              className={`btn btn-sm ${posDeductOnSale ? 'btn-primary' : 'btn-ghost'}`}
+              disabled={savingDeductMode}
+              onClick={() => handleChangeDeductMode(true)}
+            >
+              Trừ theo bán POS
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm ${!posDeductOnSale ? 'btn-primary' : 'btn-ghost'}`}
+              disabled={savingDeductMode}
+              onClick={() => handleChangeDeductMode(false)}
+            >
+              Chỉ trừ theo Chốt ca
+            </button>
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: '3rem' }}>
